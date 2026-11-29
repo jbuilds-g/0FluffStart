@@ -915,42 +915,40 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
 .settings-page-shell .scrollable-picker .picker-arrow {
   display: none;
 }
-@media (max-width: 900px) and (pointer: coarse) {
-  .scrollable-picker .select-dropdown {
-    --left-edge: black;
-    --right-edge: black;
-    mask-image: linear-gradient(to right, var(--left-edge), black 42px,
-      black calc(100% - 42px), var(--right-edge));
-  }
-  .scrollable-picker .select-dropdown.fade-left { --left-edge: transparent; }
-  .scrollable-picker .select-dropdown.fade-right { --right-edge: transparent; }
-
-  .settings-page-shell .scrollable-picker .picker-arrow:not([hidden]) {
-    display: grid;
-    place-items: center;
-    position: absolute;
-    top: calc(50% - 22px);
-    z-index: 2;
-    width: 44px;
-    min-width: 0;
-    height: 44px;
-    padding: 0;
-    margin: 0;
-    border: 0;
-    border-radius: 50%;
-    background: var(--card);
-    color: var(--text);
-    box-shadow: var(--shadow-sm);
-  }
-  .picker-arrow::after {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-top: 2px solid currentColor;
-    border-right: 2px solid currentColor;
-    transform: rotate(45deg);
-  }
-  .picker-arrow-right { right: 0; }
-  .picker-arrow-left { left: 0; }
-  .picker-arrow-left::after { transform: rotate(-135deg); }
+.scrollable-picker .select-dropdown {
+  --left-edge: black;
+  --right-edge: black;
+  mask-image: linear-gradient(to right, var(--left-edge), black 42px,
+    black calc(100% - 42px), var(--right-edge));
 }
+.scrollable-picker .select-dropdown.fade-left { --left-edge: transparent; }
+.scrollable-picker .select-dropdown.fade-right { --right-edge: transparent; }
+
+.settings-page-shell .scrollable-picker .picker-arrow:not([hidden]) {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: calc(50% - 22px);
+  z-index: 2;
+  width: 44px;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+.picker-arrow::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.picker-arrow-right { right: 0; }
+.picker-arrow-left { left: 0; }
+.picker-arrow-left::after { transform: rotate(-135deg); }
