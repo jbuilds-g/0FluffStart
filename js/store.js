@@ -1,5 +1,6 @@
 /* store.js - Centralized State & Event Subscriptions */
 
+import { openDB } from "./indexed-db.js";
 import { generateId } from "./utils.js";
 
 const isExtensionContext =
@@ -59,21 +60,26 @@ async function loadFromStorage(key) {
  * @param {string} key
  * @param {any} data
  */
-async function saveToStorage(key, data) {
-  const serialized = JSON.stringify(data);
-
-  try {
-    localStorage.setItem(key, serialized);
-  } catch (e) {
-    console.error(`Failed persisting ${key} to localStorage:`, e);
-  }
-
+async function saveEntries(entries) {
+  const values = Object.fromEntries(entries.map(([key, value]) => [key, JSON.stringify(value)]));
   if (isExtensionContext) {
-    try {
-      await chrome.storage.local.set({ [key]: serialized });
-    } catch (e) {
-      console.error(`Failed persisting ${key} to chrome.storage.local:`, e);
+    // Extension storage is authoritative. localStorage is the startup mirror.
+    await chrome.storage.local.set(values);
+  }
+  const previous = new Map();
+  try {
+    for (const [key, value] of Object.entries(values)) {
+      previous.set(key, localStorage.getItem(key));
+      localStorage.setItem(key, value);
     }
+  } catch (error) {
+    if (isExtensionContext) return;
+    for (const [key, value] of previous) {
+      if (localStorage.getItem(key) === value) continue;
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    }
+    throw error;
   }
 }
 
@@ -150,7 +156,7 @@ async function loadInitialState() {
   });
 
   if (needsSave) {
-    await saveToStorage("0fluff_links", links);
+    await saveEntries([["0fluff_links", links]]);
   }
 
   return {
@@ -200,36 +206,53 @@ let state = {
 };
 
 let initializationPromise = null;
-let hasInitialized = false;
 const listeners = new Set();
+const storageKeys = {
+  links: "0fluff_links",
+  settings: "0fluff_settings",
+  searchHistory: "0fluff_history",
+  expandedFolderIds: "0fluff_expanded_folders",
+};
+let pendingWrite = Promise.resolve();
+let linkSnapshot;
+const committed = {};
 
-/**
- * Serializes persistence operations per storage key so older writes
- * can never complete after newer writes for the same key.
- */
-const persistenceQueues = new Map();
+function withStorageLock(action) {
+  if (globalThis.navigator?.locks) {
+    return navigator.locks.request("0fluffstart-storage", action);
+  }
+  // On plain HTTP, Web Locks may be unavailable. IndexedDB schedules
+  // read/write transactions on this store one at a time across tabs.
+  return openDB().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction("assets", "readwrite");
+    const request = tx.objectStore("assets").getKey("0fluffstart-storage");
+    let result;
+    request.onsuccess = () => {
+      result = action();
+      result.catch(reject);
+    };
+    tx.oncomplete = () => resolve(result);
+    tx.onabort = () => reject(tx.error || new Error("Storage lock interrupted"));
+  }));
+}
 
-function queuePersistence(key, data) {
-  const previous = persistenceQueues.get(key) || Promise.resolve();
+function reconcileLinks(base, proposed, latest) {
+  if (JSON.stringify(latest) === base) return proposed;
+  const original = JSON.parse(base);
+  const additions = proposed.slice(original.length);
+  const isAppend = additions.length && JSON.stringify(proposed.slice(0, original.length)) === base;
+  if (isAppend && additions.every((link) =>
+    !latest.some((item) => item.id === link.id) &&
+    (!link.parentId || latest.some((item) => item.id === link.parentId && item.isFolder)))) {
+    return [...latest, ...additions];
+  }
+  throw new Error("Quick Links changed in another tab. Review the updated list and retry.");
+}
 
-  const next = previous.catch(() => {}).then(() => saveToStorage(key, data));
-
-  persistenceQueues.set(key, next);
-
-  next.then(
-    () => {
-      if (persistenceQueues.get(key) === next) {
-        persistenceQueues.delete(key);
-      }
-    },
-    () => {
-      if (persistenceQueues.get(key) === next) {
-        persistenceQueues.delete(key);
-      }
-    },
-  );
-
-  return next;
+function publish(changes) {
+  const previous = state;
+  state = { ...state, ...changes };
+  listeners.forEach((listener) => listener(previous, state));
 }
 
 export const store = {
@@ -238,10 +261,11 @@ export const store = {
    */
   async init() {
     if (!initializationPromise) {
-      initializationPromise = loadInitialState()
+      initializationPromise = Promise.resolve(withStorageLock(loadInitialState))
         .then((nextState) => {
           state = nextState;
-          hasInitialized = true;
+          linkSnapshot = JSON.stringify(state.links);
+          for (const key of Object.keys(storageKeys)) committed[key] = structuredClone(state[key]);
           return state;
         })
         .catch((error) => {
@@ -267,35 +291,40 @@ export const store = {
     const prevState = state;
     const nextState = typeof update === "function" ? update(prevState) : update;
 
-    state = { ...prevState, ...nextState };
-
-    const persistenceTasks = [];
-
-    if ("links" in nextState) {
-      persistenceTasks.push(queuePersistence("0fluff_links", state.links));
+    const keys = Object.keys(storageKeys).filter((key) => key in nextState);
+    if (!keys.length) {
+      publish(nextState);
+      return Promise.resolve();
     }
 
-    if ("settings" in nextState) {
-      persistenceTasks.push(
-        queuePersistence("0fluff_settings", state.settings),
-      );
-    }
-
-    if ("searchHistory" in nextState) {
-      persistenceTasks.push(
-        queuePersistence("0fluff_history", state.searchHistory),
-      );
-    }
-
-    if ("expandedFolderIds" in nextState) {
-      persistenceTasks.push(
-        queuePersistence("0fluff_expanded_folders", state.expandedFolderIds),
-      );
-    }
-
-    listeners.forEach((listener) => listener(prevState, state));
-
-    return Promise.all(persistenceTasks);
+    const values = structuredClone(Object.fromEntries(keys.map((key) => [key, nextState[key]])));
+    const base = linkSnapshot;
+    if ("links" in values) linkSnapshot = JSON.stringify(values.links);
+    const write = pendingWrite.then(() => withStorageLock(async () => {
+      if ("links" in values) {
+        const latest = await loadFromStorage(storageKeys.links) ?? [];
+        committed.links = latest;
+        values.links = reconcileLinks(base, values.links, latest);
+      }
+      await saveEntries(keys.map((key) => [storageKeys[key], values[key]]));
+      Object.assign(committed, structuredClone(values));
+      if ("links" in values && state.links === nextState.links) {
+        linkSnapshot = JSON.stringify(values.links);
+        if (JSON.stringify(state.links) !== linkSnapshot) publish({ links: values.links });
+      }
+    })).catch((error) => {
+      const rollback = {};
+      for (const key of keys) {
+        if (state[key] === nextState[key]) rollback[key] = structuredClone(committed[key]);
+      }
+      if ("links" in rollback) linkSnapshot = JSON.stringify(rollback.links);
+      publish(rollback);
+      globalThis.window?.dispatchEvent(new CustomEvent("0fluff-save-error", { detail: error.message }));
+      throw error;
+    });
+    pendingWrite = write.catch(() => {});
+    publish(nextState);
+    return write;
   },
 
   /**

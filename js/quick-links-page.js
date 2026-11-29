@@ -892,3 +892,7 @@ if (focusId) {
     }
   }
 }
+
+store.subscribe((previous, current) => {
+  if (previous.links !== current.links) render();
+});

@@ -1,5 +1,5 @@
 import { store } from "./store.js";
-import { getDBValue, putDBValue, deleteDBValue } from "./indexed-db.js";
+import { getDBValue, putDBValue, deleteDBValue, withBackgroundChange } from "./indexed-db.js";
 
 const KEY = "restorePoint";
 
@@ -51,18 +51,13 @@ export async function restorePrevious() {
   if (!point) return false;
   const current = await captureCurrent();
   const settings = structuredClone(point.settings || {});
-  if (settings.backgroundImage === "indexeddb" && point.background) {
-    await setBackground(point.background);
-  } else {
-    await setBackground(null);
-    if (settings.backgroundImage === "indexeddb")
-      settings.backgroundImage = null;
-  }
-  await store.setState({
+  const background = settings.backgroundImage === "indexeddb" && point.background;
+  if (!background && settings.backgroundImage === "indexeddb") settings.backgroundImage = null;
+  await withBackgroundChange(() => setBackground(background), () => store.setState({
     links: structuredClone(point.links || []),
     settings,
     searchHistory: structuredClone(point.history || []),
-  });
+  }));
   await writePoint(current);
   window.location.reload();
   return true;

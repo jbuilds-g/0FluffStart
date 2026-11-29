@@ -1,22 +1,16 @@
 import { store } from "./store.js";
-import { putDBValue, getDBValue, deleteDBValue } from "./indexed-db.js";
+import { putDBValue, getDBValue, deleteDBValue, withBackgroundChange } from "./indexed-db.js";
 import "./restore-point.js";
 
-let cachedBgData = null;
-
 export async function saveBgToDB(data) {
-  cachedBgData = data;
   await putDBValue("backgroundImage", data);
 }
 
 export async function getBgFromDB() {
-  if (cachedBgData) return cachedBgData;
-  cachedBgData = await getDBValue("backgroundImage");
-  return cachedBgData;
+  return getDBValue("backgroundImage");
 }
 
 export async function clearBgFromDB() {
-  cachedBgData = null;
   await deleteDBValue("backgroundImage");
 }
 
@@ -87,12 +81,17 @@ function normalizeImportedLinks(links) {
 }
 
 function normalizeImportedData(data) {
-  const settings =
-    data?.settings &&
-    typeof data.settings === "object" &&
-    !Array.isArray(data.settings)
-      ? data.settings
-      : {};
+  if (!Array.isArray(data?.links) || !data.settings ||
+      typeof data.settings !== "object" || Array.isArray(data.settings) ||
+      ("history" in data && !Array.isArray(data.history))) {
+    throw new Error("Choose a 0FluffStart backup with links and settings.");
+  }
+  const links = normalizeImportedLinks(data.links);
+  if (links.length !== data.links.length ||
+      new Set(links.map((link) => link.id)).size !== links.length) {
+    throw new Error("The backup contains invalid or duplicate links.");
+  }
+  const settings = data.settings;
   const bgMediaData = data?.bgMediaData;
   const validBackground =
     bgMediaData &&
@@ -113,7 +112,7 @@ function normalizeImportedData(data) {
       : null;
 
   return {
-    links: normalizeImportedLinks(data?.links),
+    links,
     settings,
     history: Array.isArray(data?.history)
       ? data.history.filter((item) => typeof item === "string")
@@ -252,29 +251,21 @@ export function restoreData(e, chooseRestoreModeFn, showToastFn) {
       if (mode !== "overwrite" && mode !== "merge") return;
       const current = store.getState();
       const hasImportedBackground = Boolean(data.bgMediaData?.base64);
-      if (mode === "overwrite") {
-        const settings = { ...data.settings };
-        if (settings.backgroundImage === "indexeddb" && !hasImportedBackground)
-          settings.backgroundImage = null;
-        await restoreBackground(data.bgMediaData, true);
-        await store.setState({
-          links: data.links,
-          settings,
-          searchHistory: data.history,
-        });
+      const overwrite = mode === "overwrite";
+      const settings = overwrite ? { ...data.settings } :
+        mergeSettings(current.settings, data.settings, hasImportedBackground);
+      if (overwrite && settings.backgroundImage === "indexeddb" && !hasImportedBackground)
+        settings.backgroundImage = null;
+      const save = () => store.setState({
+        links: overwrite ? data.links : mergeLinks(current.links, data.links),
+        settings,
+        searchHistory: overwrite ? data.history :
+          [...new Set([...(current.searchHistory || []), ...data.history])],
+      });
+      if (overwrite || hasImportedBackground) {
+        await withBackgroundChange(() => restoreBackground(data.bgMediaData, overwrite), save);
       } else {
-        await restoreBackground(data.bgMediaData, false);
-        await store.setState({
-          links: mergeLinks(current.links, data.links),
-          settings: mergeSettings(
-            current.settings,
-            data.settings,
-            hasImportedBackground,
-          ),
-          searchHistory: [
-            ...new Set([...(current.searchHistory || []), ...data.history]),
-          ],
-        });
+        await save();
       }
       toast(
         mode === "overwrite"

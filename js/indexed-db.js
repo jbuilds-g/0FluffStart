@@ -76,3 +76,16 @@ export function deleteDBValue(key) {
     objectStore.delete(key),
   );
 }
+
+/** Keep the old media if the accompanying configuration write fails. */
+export async function withBackgroundChange(change, saveConfiguration) {
+  const previous = await getDBValue("backgroundImage");
+  await change();
+  try {
+    await saveConfiguration();
+  } catch (error) {
+    if (previous == null) await deleteDBValue("backgroundImage");
+    else await putDBValue("backgroundImage", previous);
+    throw error;
+  }
+}

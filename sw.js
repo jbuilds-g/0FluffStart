@@ -1,4 +1,4 @@
-const CACHE_NAME = "0fluffstart-cache-v2.0.39";
+const CACHE_NAME = "0fluffstart-cache-v2.0.40";
 
 const CORE_APP_SHELL = [
   "./",
@@ -19,10 +19,39 @@ const CORE_APP_SHELL = [
   "./css/modal.css",
   "./css/search.css",
   "./css/settings-page.css",
+  "./css/settings-controls.css",
   "./css/quick-links-page.css",
   "./css/themes.css",
   "./css/utilities.css",
   "./css/variables.css",
+
+  "./assets/icons/arrow-up.svg",
+  "./assets/icons/back.svg",
+  "./assets/icons/bing.svg",
+  "./assets/icons/brave.svg",
+  "./assets/icons/browser-globe.svg",
+  "./assets/icons/check.svg",
+  "./assets/icons/chevron-down.svg",
+  "./assets/icons/chevron.svg",
+  "./assets/icons/close.svg",
+  "./assets/icons/delete.svg",
+  "./assets/icons/duckduckgo.svg",
+  "./assets/icons/ecosia.svg",
+  "./assets/icons/edit.svg",
+  "./assets/icons/expand-collapse.svg",
+  "./assets/icons/folder.svg",
+  "./assets/icons/google.svg",
+  "./assets/icons/help.svg",
+  "./assets/icons/image.svg",
+  "./assets/icons/kagi.svg",
+  "./assets/icons/link.svg",
+  "./assets/icons/search.svg",
+  "./assets/icons/searxng.svg",
+  "./assets/icons/settings.svg",
+  "./assets/icons/startpage.svg",
+  "./assets/icons/suggest.svg",
+  "./assets/icons/wikipedia.svg",
+  "./assets/icons/youtube.svg",
 
   "./js/main.js",
   "./js/theme-init.js",
@@ -70,7 +99,7 @@ self.addEventListener("activate", (event) => {
       .then((cacheNames) => {
         return Promise.all(
           cacheNames.map((cache) => {
-            if (cache !== CACHE_NAME) {
+            if (cache.startsWith("0fluffstart-cache-") && cache !== CACHE_NAME) {
               console.log("Service Worker: Purging old cache ->", cache);
               return caches.delete(cache);
             }
@@ -81,66 +110,33 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// 3. FETCH: Network-First for App Shell, Stale-While-Revalidate + Dynamic Cache for All Other Assets
+// Only the shipped app shell belongs in persistent storage.
+const shellPaths = new Set(
+  CORE_APP_SHELL.map((asset) => new URL(asset, self.registration.scope).pathname),
+);
+
 self.addEventListener("fetch", (event) => {
-  if (!event.request.url.startsWith("http")) return;
+  const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin ||
+      !shellPaths.has(url.pathname)) return;
+  // Deep links and versioned assets share the precached file. Other queries
+  // can belong to user-configured endpoints, even on this origin.
+  if (request.mode !== "navigate" && [...url.searchParams.keys()].some((key) =>
+    !["v", "focus", "folder"].includes(key))) return;
 
-  const requestUrl = new URL(event.request.url);
-  const isCoreAsset = CORE_APP_SHELL.some((asset) => {
-    const assetUrl = new URL(asset, self.location.origin);
-    return assetUrl.pathname === requestUrl.pathname;
-  });
-
-  if (isCoreAsset) {
-    // Network-First Strategy for App Shell
-    event.respondWith(
-      fetch(event.request)
-        .then((networkResponse) => {
-          if (
-            networkResponse &&
-            networkResponse.status === 200 &&
-            networkResponse.type === "basic"
-          ) {
-            const responseToCache = networkResponse.clone();
-            caches
-              .open(CACHE_NAME)
-              .then((cache) => cache.put(event.request, responseToCache));
-          }
-          return networkResponse;
-        })
-        .catch(() =>
-          caches
-            .match(event.request)
-            .then(
-              (cachedResponse) =>
-                cachedResponse ||
-                caches.match(event.request, { ignoreSearch: true }),
-            ),
-        ),
-    );
-  } else {
-    // Stale-While-Revalidate Strategy for Dynamic JS Modules, CSS, and SVG Assets
-    event.respondWith(
-      caches.match(event.request).then((cachedResponse) => {
-        const fetchPromise = fetch(event.request)
-          .then((networkResponse) => {
-            if (
-              networkResponse &&
-              networkResponse.status === 200 &&
-              (networkResponse.type === "basic" ||
-                networkResponse.type === "cors")
-            ) {
-              const responseToCache = networkResponse.clone();
-              caches
-                .open(CACHE_NAME)
-                .then((cache) => cache.put(event.request, responseToCache));
-            }
-            return networkResponse;
-          })
-          .catch(() => cachedResponse);
-
-        return cachedResponse || fetchPromise;
-      }),
-    );
-  }
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    try {
+      const response = await fetch(request);
+      if (response.ok && response.type === "basic" && !url.search) {
+        await cache.put(request, response.clone()).catch(() => {});
+      }
+      return response;
+    } catch (error) {
+      const cached = await cache.match(url.origin + url.pathname);
+      if (cached) return cached;
+      throw error;
+    }
+  })());
 });

@@ -1150,6 +1150,10 @@ export function customConfirm(message, title = "Are you sure?") {
   });
 }
 
+window.addEventListener("0fluff-save-error", (event) => {
+  showToast("Changes could not be saved. " + event.detail, "error");
+});
+
 export function showToast(message, type = "info", duration = 3000) {
   const container = document.getElementById("toastContainer");
   if (!container) return;

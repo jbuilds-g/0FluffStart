@@ -61,22 +61,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (storedVersion !== APP_VERSION) {
     localStorage.setItem("0fluff_app_version", APP_VERSION);
-    if ("caches" in window) {
-      caches.keys().then((names) => {
-        for (let name of names) caches.delete(name);
-      });
-    }
   }
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker
       .register("./sw.js", { updateViaCache: "none" })
       .then((reg) => {
-        const lastCheck = sessionStorage.getItem("sw_last_check");
+        const lastCheck = sessionStorage.getItem("0fluff_sw_last_check");
         const now = Date.now();
         if (!lastCheck || now - parseInt(lastCheck, 10) > 3600000) {
           reg.update();
-          sessionStorage.setItem("sw_last_check", now.toString());
+          sessionStorage.setItem("0fluff_sw_last_check", now.toString());
         }
 
         if (reg.waiting) {
@@ -927,18 +922,10 @@ function bindStaticEvents() {
           }
         }
 
-        localStorage.clear();
-        sessionStorage.clear();
-        await clearBgFromDB();
-
-        if (typeof chrome !== "undefined" && chrome?.storage?.local) {
-          try {
-            await chrome.storage.local.clear();
-          } catch (err) {
-            console.warn("Failed clearing chrome.storage.local:", err);
-          }
-        }
-
+        // Persistent app data is replaced by setState below.
+        localStorage.removeItem("0fluff_app_version");
+        localStorage.removeItem("0fluff_has_opened_engine_dropdown");
+        sessionStorage.removeItem("0fluff_sw_last_check");
         await store.setState({
           links: DEFAULT_LINKS,
           settings: {
@@ -970,6 +957,7 @@ function bindStaticEvents() {
           currentFolderId: null,
         });
 
+        await clearBgFromDB();
         showToast("App completely reset to factory defaults", "success");
         setTimeout(() => window.location.reload(), 500);
       }
