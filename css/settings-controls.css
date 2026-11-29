@@ -604,6 +604,18 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   gap: 10px;
 }
 
+/* Keep the accent outline exclusive to the active layout, even on hover. */
+.settings-page-shell #searchBarLayoutSelect .select-option:not(.selected) {
+  border-color: var(--border);
+  background-color: var(--card);
+  color: var(--dim);
+}
+
+.settings-page-shell #searchBarLayoutSelect .select-option:focus-visible {
+  outline: 2px dashed var(--accent);
+  outline-offset: -4px;
+}
+
 /* Search Bar Style labels wrap instead of clipping from both sides. */
 .settings-page-shell #searchBarLayoutSelect .settings-clock-label {
   display: flex;

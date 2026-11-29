@@ -346,10 +346,14 @@ export function setCustomSelectValue(selectId, value) {
     `.select-option[data-value="${value}"]`,
   );
   if (option) {
-    selectEl
-      .querySelectorAll(".select-option")
-      .forEach((opt) => opt.classList.remove("selected"));
-    option.classList.add("selected");
+    selectEl.querySelectorAll(".select-option").forEach((item) => {
+      const selected = item === option;
+      item.classList.toggle("selected", selected);
+      item.setAttribute("aria-selected", String(selected));
+      if (selectEl.classList.contains("clock-style-picker")) {
+        item.setAttribute("aria-checked", String(selected));
+      }
+    });
     const labelEl = selectEl.querySelector(".selected-text");
     if (labelEl) labelEl.textContent = option.textContent.trim();
     selectEl.dataset.value = value;
