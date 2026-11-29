@@ -349,6 +349,9 @@ body.material-you .link-item:hover .link-icon-circle span {
   }
 }
 
+.dashboard-link-row { display: contents; }
+.link-row-arrow { display: none; }
+
 /* --- MOBILE HORIZONTAL TOUCH-SCROLLING GRID LOGIC --- */
 @media (max-width: 850px) and (pointer: coarse) {
   body:not(.force-desktop-mode) .container {
@@ -366,39 +369,48 @@ body.material-you .link-item:hover .link-icon-circle span {
     overflow-x: auto;
     overflow-y: hidden;
     touch-action: pan-x;
-    scroll-snap-type: x mandatory;
     gap: 15px;
 
-    /* Viewport alignment for right-side scroll physics */
-    width: 100vw;
-    margin-left: calc(-1 * var(--mobile-spacing-x));
-    padding-left: var(--mobile-spacing-x);
-    padding-right: calc(
-      var(--mobile-link-grid-mask-fade-width) +
-        var(--mobile-link-grid-mask-offset)
-    );
-    padding-top: 12px;
-    padding-bottom: 12px;
+    width: 100%;
+    margin: 0;
+    padding: 12px var(--mobile-spacing-x);
     box-sizing: border-box;
-    margin-top: auto;
-    margin-bottom: 90px;
-    -ms-overflow-style: none;
+    scroll-padding-inline: var(--mobile-spacing-x);
+    scroll-snap-type: x proximity;
     scrollbar-width: none;
+    mask-image: linear-gradient(to right, var(--left-edge, black), black 44px,
+      black calc(100% - 44px), var(--right-edge, black));
   }
-
-  body:not(.force-desktop-mode) .link-grid:not(:has(.folder-exit-container)) {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      black 0%,
-      black calc(100% - var(--mobile-link-grid-mask-fade-width)),
-      transparent calc(100% - var(--mobile-link-grid-mask-offset))
-    );
-    mask-image: linear-gradient(
-      to right,
-      black 0%,
-      black calc(100% - var(--mobile-link-grid-mask-fade-width)),
-      transparent calc(100% - var(--mobile-link-grid-mask-offset))
-    );
+  body:not(.force-desktop-mode) .dashboard-link-row {
+    display: block;
+    position: relative;
+    width: 100vw;
+    margin: auto 0 90px calc(-1 * var(--mobile-spacing-x));
+  }
+  .link-grid.fade-left { --left-edge: transparent; }
+  .link-grid.fade-right { --right-edge: transparent; }
+  body:not(.force-desktop-mode) .link-row-arrow:not([hidden]) {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--text);
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .link-row-arrow.previous { left: 0; }
+  .link-row-arrow.next { right: 0; }
+  body:not(.force-desktop-mode) .link-grid .link-icon-circle {
+    width: 68px;
+    height: 68px;
   }
 
   body:not(.force-desktop-mode) .link-grid::-webkit-scrollbar {
@@ -411,7 +423,8 @@ body.material-you .link-item:hover .link-icon-circle span {
   }
 
   body:not(.force-desktop-mode) .link-grid .link-item {
-    width: var(--mobile-link-grid-item-size);
+    width: 84px;
+    min-height: 80px;
   }
 
   /* Center and scale Back Button for Mobile */

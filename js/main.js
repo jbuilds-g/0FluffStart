@@ -1,5 +1,5 @@
 import { store, DEFAULT_LINKS, DEFAULT_SETTINGS } from "./store.js";
-import { debounce, sanitizeUrl } from "./utils.js";
+import { debounce, sanitizeUrl, scrollBehavior } from "./utils.js";
 import { backupData, restoreData, clearBgFromDB } from "./storage.js";
 import {
   handleSuggestions,
@@ -978,6 +978,25 @@ function bindStaticEvents() {
 
   const grid = document.getElementById("linkGrid");
   if (grid) {
+    const previous = grid.parentElement.querySelector(".link-row-arrow.previous");
+    const next = grid.parentElement.querySelector(".link-row-arrow.next");
+    const updateEdges = () => {
+      previous.hidden = grid.scrollLeft <= 1;
+      next.hidden = grid.scrollWidth - grid.clientWidth - grid.scrollLeft <= 1;
+      grid.classList.toggle("fade-left", !previous.hidden);
+      grid.classList.toggle("fade-right", !next.hidden);
+    };
+    const scrollPage = (direction) => grid.scrollBy({
+      left: direction * Math.max(1, grid.clientWidth - 88),
+      behavior: scrollBehavior(),
+    });
+    previous.addEventListener("click", () => scrollPage(-1));
+    next.addEventListener("click", () => scrollPage(1));
+    grid.addEventListener("scroll", updateEdges, { passive: true });
+    new ResizeObserver(updateEdges).observe(grid);
+    new MutationObserver(updateEdges).observe(grid, { childList: true });
+    updateEdges();
+
     grid.addEventListener("click", (e) => {
       const item = e.target.closest(".link-item");
       if (!item) return;
