@@ -897,7 +897,6 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   justify-content: center;
 }
 
-
 /* Keep toggle labels compact beside their contextual help. */
 .settings-page-shell
   .setting-option:has(> .radio-option.switch):has(> .setting-option-help)

@@ -192,7 +192,9 @@ export class CustomScrollbarManager {
     // Ordinary page scrollbars belong below persistent floating controls.
     const isOverlay =
       host.closest(".modal") ||
-      (host.matches(".engine-dropdown, .suggestions-container, .select-dropdown") &&
+      (host.matches(
+        ".engine-dropdown, .suggestions-container, .select-dropdown",
+      ) &&
         !host.closest(".clock-style-picker"));
     if (isOverlay) {
       vertical.classList.add("custom-scrollbar-overlay");

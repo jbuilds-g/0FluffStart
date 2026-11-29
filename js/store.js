@@ -61,7 +61,9 @@ async function loadFromStorage(key) {
  * @param {any} data
  */
 async function saveEntries(entries) {
-  const values = Object.fromEntries(entries.map(([key, value]) => [key, JSON.stringify(value)]));
+  const values = Object.fromEntries(
+    entries.map(([key, value]) => [key, JSON.stringify(value)]),
+  );
   if (isExtensionContext) {
     // Extension storage is authoritative. localStorage is the startup mirror.
     await chrome.storage.local.set(values);
@@ -223,30 +225,44 @@ function withStorageLock(action) {
   }
   // On plain HTTP, Web Locks may be unavailable. IndexedDB schedules
   // read/write transactions on this store one at a time across tabs.
-  return openDB().then(db => new Promise((resolve, reject) => {
-    const tx = db.transaction("assets", "readwrite");
-    const request = tx.objectStore("assets").getKey("0fluffstart-storage");
-    let result;
-    request.onsuccess = () => {
-      result = action();
-      result.catch(reject);
-    };
-    tx.oncomplete = () => resolve(result);
-    tx.onabort = () => reject(tx.error || new Error("Storage lock interrupted"));
-  }));
+  return openDB().then(
+    (db) =>
+      new Promise((resolve, reject) => {
+        const tx = db.transaction("assets", "readwrite");
+        const request = tx.objectStore("assets").getKey("0fluffstart-storage");
+        let result;
+        request.onsuccess = () => {
+          result = action();
+          result.catch(reject);
+        };
+        tx.oncomplete = () => resolve(result);
+        tx.onabort = () =>
+          reject(tx.error || new Error("Storage lock interrupted"));
+      }),
+  );
 }
 
 function reconcileLinks(base, proposed, latest) {
   if (JSON.stringify(latest) === base) return proposed;
   const original = JSON.parse(base);
   const additions = proposed.slice(original.length);
-  const isAppend = additions.length && JSON.stringify(proposed.slice(0, original.length)) === base;
-  if (isAppend && additions.every((link) =>
-    !latest.some((item) => item.id === link.id) &&
-    (!link.parentId || latest.some((item) => item.id === link.parentId && item.isFolder)))) {
+  const isAppend =
+    additions.length &&
+    JSON.stringify(proposed.slice(0, original.length)) === base;
+  if (
+    isAppend &&
+    additions.every(
+      (link) =>
+        !latest.some((item) => item.id === link.id) &&
+        (!link.parentId ||
+          latest.some((item) => item.id === link.parentId && item.isFolder)),
+    )
+  ) {
     return [...latest, ...additions];
   }
-  throw new Error("Quick Links changed in another tab. Review the updated list and retry.");
+  throw new Error(
+    "Quick Links changed in another tab. Review the updated list and retry.",
+  );
 }
 
 function publish(changes) {
@@ -265,7 +281,8 @@ export const store = {
         .then((nextState) => {
           state = nextState;
           linkSnapshot = JSON.stringify(state.links);
-          for (const key of Object.keys(storageKeys)) committed[key] = structuredClone(state[key]);
+          for (const key of Object.keys(storageKeys))
+            committed[key] = structuredClone(state[key]);
           return state;
         })
         .catch((error) => {
@@ -297,31 +314,41 @@ export const store = {
       return Promise.resolve();
     }
 
-    const values = structuredClone(Object.fromEntries(keys.map((key) => [key, nextState[key]])));
+    const values = structuredClone(
+      Object.fromEntries(keys.map((key) => [key, nextState[key]])),
+    );
     const base = linkSnapshot;
     if ("links" in values) linkSnapshot = JSON.stringify(values.links);
-    const write = pendingWrite.then(() => withStorageLock(async () => {
-      if ("links" in values) {
-        const latest = await loadFromStorage(storageKeys.links) ?? [];
-        committed.links = latest;
-        values.links = reconcileLinks(base, values.links, latest);
-      }
-      await saveEntries(keys.map((key) => [storageKeys[key], values[key]]));
-      Object.assign(committed, structuredClone(values));
-      if ("links" in values && state.links === nextState.links) {
-        linkSnapshot = JSON.stringify(values.links);
-        if (JSON.stringify(state.links) !== linkSnapshot) publish({ links: values.links });
-      }
-    })).catch((error) => {
-      const rollback = {};
-      for (const key of keys) {
-        if (state[key] === nextState[key]) rollback[key] = structuredClone(committed[key]);
-      }
-      if ("links" in rollback) linkSnapshot = JSON.stringify(rollback.links);
-      publish(rollback);
-      globalThis.window?.dispatchEvent(new CustomEvent("0fluff-save-error", { detail: error.message }));
-      throw error;
-    });
+    const write = pendingWrite
+      .then(() =>
+        withStorageLock(async () => {
+          if ("links" in values) {
+            const latest = (await loadFromStorage(storageKeys.links)) ?? [];
+            committed.links = latest;
+            values.links = reconcileLinks(base, values.links, latest);
+          }
+          await saveEntries(keys.map((key) => [storageKeys[key], values[key]]));
+          Object.assign(committed, structuredClone(values));
+          if ("links" in values && state.links === nextState.links) {
+            linkSnapshot = JSON.stringify(values.links);
+            if (JSON.stringify(state.links) !== linkSnapshot)
+              publish({ links: values.links });
+          }
+        }),
+      )
+      .catch((error) => {
+        const rollback = {};
+        for (const key of keys) {
+          if (state[key] === nextState[key])
+            rollback[key] = structuredClone(committed[key]);
+        }
+        if ("links" in rollback) linkSnapshot = JSON.stringify(rollback.links);
+        publish(rollback);
+        globalThis.window?.dispatchEvent(
+          new CustomEvent("0fluff-save-error", { detail: error.message }),
+        );
+        throw error;
+      });
     pendingWrite = write.catch(() => {});
     publish(nextState);
     return write;

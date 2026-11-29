@@ -1,6 +1,11 @@
 import { focusDialog } from "./utils.js";
 import { store } from "./store.js";
-import { getDBValue, putDBValue, deleteDBValue, withBackgroundChange } from "./indexed-db.js";
+import {
+  getDBValue,
+  putDBValue,
+  deleteDBValue,
+  withBackgroundChange,
+} from "./indexed-db.js";
 
 const KEY = "restorePoint";
 
@@ -52,13 +57,19 @@ export async function restorePrevious() {
   if (!point) return false;
   const current = await captureCurrent();
   const settings = structuredClone(point.settings || {});
-  const background = settings.backgroundImage === "indexeddb" && point.background;
-  if (!background && settings.backgroundImage === "indexeddb") settings.backgroundImage = null;
-  await withBackgroundChange(() => setBackground(background), () => store.setState({
-    links: structuredClone(point.links || []),
-    settings,
-    searchHistory: structuredClone(point.history || []),
-  }));
+  const background =
+    settings.backgroundImage === "indexeddb" && point.background;
+  if (!background && settings.backgroundImage === "indexeddb")
+    settings.backgroundImage = null;
+  await withBackgroundChange(
+    () => setBackground(background),
+    () =>
+      store.setState({
+        links: structuredClone(point.links || []),
+        settings,
+        searchHistory: structuredClone(point.history || []),
+      }),
+  );
   await writePoint(current);
   window.location.reload();
   return true;
@@ -110,7 +121,11 @@ function showConfirm() {
       if (event.target === modal) finish(false);
     });
     document.body.appendChild(modal);
-    const releaseFocus = focusDialog(modal, modal.querySelector("[data-cancel]"), () => finish(false));
+    const releaseFocus = focusDialog(
+      modal,
+      modal.querySelector("[data-cancel]"),
+      () => finish(false),
+    );
   });
 }
 

@@ -35,7 +35,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .link-grid { scroll-behavior: smooth; }
+  .link-grid {
+    scroll-behavior: smooth;
+  }
 }
 
 /* Custom Scrollbar for Link Grid */

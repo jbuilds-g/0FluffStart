@@ -32,7 +32,6 @@ import {
 } from "./links.js";
 import { CustomCursorEngine } from "./cursor.js";
 
-
 function syncExpressiveSlider(input) {
   const container = input.closest(".slider");
   if (!container) return;

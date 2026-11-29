@@ -1,6 +1,8 @@
 /* Standalone settings workspace. */
 @media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+  }
 }
 html.settings-page {
   width: 100%;
@@ -1482,7 +1484,6 @@ body.material-you .settings-page-shell .engine-item-actions .switch {
   flex: 0 0 52px;
   gap: 0;
 }
-
 
 /* Shared switch presentation overrides legacy checkbox styling. */
 body .settings-page-shell .switch {

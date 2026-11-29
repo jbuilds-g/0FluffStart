@@ -99,7 +99,10 @@ self.addEventListener("activate", (event) => {
       .then((cacheNames) => {
         return Promise.all(
           cacheNames.map((cache) => {
-            if (cache.startsWith("0fluffstart-cache-") && cache !== CACHE_NAME) {
+            if (
+              cache.startsWith("0fluffstart-cache-") &&
+              cache !== CACHE_NAME
+            ) {
               console.log("Service Worker: Purging old cache ->", cache);
               return caches.delete(cache);
             }
@@ -112,31 +115,44 @@ self.addEventListener("activate", (event) => {
 
 // Only the shipped app shell belongs in persistent storage.
 const shellPaths = new Set(
-  CORE_APP_SHELL.map((asset) => new URL(asset, self.registration.scope).pathname),
+  CORE_APP_SHELL.map(
+    (asset) => new URL(asset, self.registration.scope).pathname,
+  ),
 );
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== self.location.origin ||
-      !shellPaths.has(url.pathname)) return;
+  if (
+    request.method !== "GET" ||
+    url.origin !== self.location.origin ||
+    !shellPaths.has(url.pathname)
+  )
+    return;
   // Deep links and versioned assets share the precached file. Other queries
   // can belong to user-configured endpoints, even on this origin.
-  if (request.mode !== "navigate" && [...url.searchParams.keys()].some((key) =>
-    !["v", "focus", "folder"].includes(key))) return;
+  if (
+    request.mode !== "navigate" &&
+    [...url.searchParams.keys()].some(
+      (key) => !["v", "focus", "folder"].includes(key),
+    )
+  )
+    return;
 
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    try {
-      const response = await fetch(request);
-      if (response.ok && response.type === "basic" && !url.search) {
-        await cache.put(request, response.clone()).catch(() => {});
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(request);
+        if (response.ok && response.type === "basic" && !url.search) {
+          await cache.put(request, response.clone()).catch(() => {});
+        }
+        return response;
+      } catch (error) {
+        const cached = await cache.match(url.origin + url.pathname);
+        if (cached) return cached;
+        throw error;
       }
-      return response;
-    } catch (error) {
-      const cached = await cache.match(url.origin + url.pathname);
-      if (cached) return cached;
-      throw error;
-    }
-  })());
+    })(),
+  );
 });

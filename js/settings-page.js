@@ -29,7 +29,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     !isMobileDevice,
   );
 
-  const footerVersion = document.querySelector(".settings-page-footer [data-version]");
+  const footerVersion = document.querySelector(
+    ".settings-page-footer [data-version]",
+  );
   if (footerVersion) footerVersion.textContent = `v${APP_VERSION}`;
 
   const scrollAnchor = document.createElement("button");
@@ -339,7 +341,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     picker.setAttribute("role", "radiogroup");
     picker.setAttribute(
       "aria-label",
-      picker.closest(".setting-row")?.querySelector("h3")?.textContent.trim() || "Settings option",
+      picker.closest(".setting-row")?.querySelector("h3")?.textContent.trim() ||
+        "Settings option",
     );
     picker
       .querySelector(".select-trigger")

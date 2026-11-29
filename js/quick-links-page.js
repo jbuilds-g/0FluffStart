@@ -371,8 +371,12 @@ async function saveEditor() {
   }
 
   const message = editingId
-    ? (links.find(link => link.id === editingId)?.isFolder ? "Folder updated" : "Link updated")
-    : (creatingFolder ? "Folder created" : "Link added");
+    ? links.find((link) => link.id === editingId)?.isFolder
+      ? "Folder updated"
+      : "Link updated"
+    : creatingFolder
+      ? "Folder created"
+      : "Link added";
   await store.setState({ links });
   closeEditor();
   render();
@@ -683,7 +687,11 @@ function openMoveToPicker(itemId) {
     if (event.target === overlay) close();
   });
   showDestinations();
-  const releaseFocus = focusDialog(panel, list.querySelector("button") || cancel, close);
+  const releaseFocus = focusDialog(
+    panel,
+    list.querySelector("button") || cancel,
+    close,
+  );
 }
 async function performDrop(state) {
   const links = [...(store.getState().links || [])];
@@ -869,7 +877,10 @@ if (focusId) {
     );
     if (targetCard) {
       targetCard.classList.add("context-target-highlight");
-      targetCard.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+      targetCard.scrollIntoView({
+        behavior: scrollBehavior(),
+        block: "center",
+      });
 
       const clearHighlight = () => {
         targetCard.classList.remove("context-target-highlight");

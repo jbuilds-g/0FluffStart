@@ -39,9 +39,7 @@
       if (typeof settings === "string") {
         settings = JSON.parse(settings);
       }
-      return THEMES.includes(settings?.theme)
-        ? settings.theme
-        : fallbackTheme;
+      return THEMES.includes(settings?.theme) ? settings.theme : fallbackTheme;
     } catch (error) {
       return fallbackTheme;
     }

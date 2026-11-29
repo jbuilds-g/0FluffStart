@@ -33,7 +33,9 @@ export function openDB() {
 
     request.onblocked = () => {
       dbPromise = null;
-      reject(new Error("IndexedDB upgrade is blocked by another open connection."));
+      reject(
+        new Error("IndexedDB upgrade is blocked by another open connection."),
+      );
     };
   });
 
@@ -66,15 +68,11 @@ export function getDBValue(key) {
 }
 
 export function putDBValue(key, value) {
-  return runRequest("readwrite", (objectStore) =>
-    objectStore.put(value, key),
-  );
+  return runRequest("readwrite", (objectStore) => objectStore.put(value, key));
 }
 
 export function deleteDBValue(key) {
-  return runRequest("readwrite", (objectStore) =>
-    objectStore.delete(key),
-  );
+  return runRequest("readwrite", (objectStore) => objectStore.delete(key));
 }
 
 /** Keep the old media if the accompanying configuration write fails. */
