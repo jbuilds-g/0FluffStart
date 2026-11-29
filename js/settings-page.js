@@ -63,7 +63,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       display:none !important;
     }
     @media (max-width:900px) {
-      html.settings-page.settings-mobile-context .settings-modal-scroll-anchor {
+      html.settings-page .settings-modal-scroll-anchor {
         right:calc(28px + env(safe-area-inset-right)) !important;
         bottom:calc(118px + env(safe-area-inset-bottom)) !important;
       }
