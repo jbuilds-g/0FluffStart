@@ -31,8 +31,11 @@
   overflow-x: hidden;
   align-content: start;
   padding: 12px 8px 12px 4px;
-  scroll-behavior: smooth;
   box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link-grid { scroll-behavior: smooth; }
 }
 
 /* Custom Scrollbar for Link Grid */

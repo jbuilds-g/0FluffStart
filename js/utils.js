@@ -48,3 +48,40 @@ export function sanitizeUrl(url) {
   }
   return `https://${trimmed}`;
 }
+
+export function scrollBehavior() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+}
+
+export function focusDialog(dialog, initialControl, cancel) {
+  const opener = document.activeElement;
+  function onKey(event) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      cancel();
+    } else if (event.key === "Tab") {
+      const controls = [...dialog.querySelectorAll("button, input, select, textarea, a[href], [tabindex]")]
+        .filter(el => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length);
+      const first = controls[0], last = controls.at(-1);
+      const target = event.shiftKey && document.activeElement === first ? last :
+        !event.shiftKey && document.activeElement === last ? first : null;
+      if (target) {
+        event.preventDefault();
+        target.focus();
+      }
+    }
+  }
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  if (!dialog.hasAttribute("aria-labelledby") && !dialog.hasAttribute("aria-label")) {
+    const title = dialog.querySelector("h2, h3");
+    if (title) dialog.setAttribute("aria-label", title.textContent.trim());
+  }
+  dialog.addEventListener("keydown", onKey);
+  initialControl?.focus({ preventScroll: true });
+  return () => {
+    dialog.removeEventListener("keydown", onKey);
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  };
+}

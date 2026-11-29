@@ -152,7 +152,11 @@
   min-height: 0;
 }
 
-.settings-page-shell .clock-style-picker .select-option:hover,
+.settings-page-shell .clock-style-picker .select-option:hover:not(.selected) {
+  border-color: var(--border);
+  background: var(--card-hover);
+  color: var(--text);
+}
 .settings-page-shell .clock-style-picker .select-option[aria-checked="true"],
 .settings-page-shell .clock-style-picker .select-option.selected {
   border-color: var(--accent);
@@ -175,8 +179,8 @@ body.material-you
 }
 
 .settings-page-shell .clock-style-picker .select-option:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: 2px dashed var(--accent);
+  outline-offset: -4px;
 }
 .settings-page-shell .clock-style-picker .settings-clock-preview {
   display: block;
@@ -602,18 +606,6 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   max-height: 112px;
   padding: 10px 12px 12px;
   gap: 10px;
-}
-
-/* Keep the accent outline exclusive to the active layout, even on hover. */
-.settings-page-shell #searchBarLayoutSelect .select-option:not(.selected) {
-  border-color: var(--border);
-  background-color: var(--card);
-  color: var(--dim);
-}
-
-.settings-page-shell #searchBarLayoutSelect .select-option:focus-visible {
-  outline: 2px dashed var(--accent);
-  outline-offset: -4px;
 }
 
 /* Search Bar Style labels wrap instead of clipping from both sides. */

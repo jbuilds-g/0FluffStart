@@ -1,3 +1,4 @@
+import { scrollBehavior } from "./utils.js";
 /**
  * @file suggestions.js
  * @description Search Auto-Suggestions & Search History Engine.
@@ -517,7 +518,7 @@ export function handleSuggestionKeyDown(
 
     const nextActive = items[currentIndex];
     nextActive.classList.add("active");
-    nextActive.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    nextActive.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
     if (inputEl) inputEl.value = nextActive.dataset.name || "";
   } else if ((e.key === "ArrowRight" || e.key === "Tab") && activeItem) {
     if (inputEl && inputEl.selectionStart === inputEl.value.length) {

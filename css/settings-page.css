@@ -1,6 +1,6 @@
 /* Standalone settings workspace. */
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 html.settings-page {
   width: 100%;
@@ -893,9 +893,6 @@ body > .bg-video {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: var(--card);
-  color: var(--dim);
-  border: 1px solid var(--border);
   border-radius: min(var(--radius), 11px);
   font-size: 0.7rem;
   box-sizing: border-box;
@@ -914,17 +911,6 @@ body > .bg-video {
   line-height: 1;
   white-space: nowrap;
   pointer-events: none;
-}
-#clockStyleSelect.clock-style-picker .select-option:hover,
-#clockStyleSelect.clock-style-picker .select-option[aria-checked="true"],
-#clockStyleSelect.clock-style-picker .select-option.selected {
-  border-color: var(--accent);
-  background: var(--card-hover);
-  color: var(--accent);
-}
-#clockStyleSelect.clock-style-picker .select-option:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 #clockStyleSelect.clock-style-picker
   .select-option[data-value="default"]

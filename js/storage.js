@@ -1,3 +1,4 @@
+import { focusDialog } from "./utils.js";
 import { store } from "./store.js";
 import { putDBValue, getDBValue, deleteDBValue, withBackgroundChange } from "./indexed-db.js";
 import "./restore-point.js";
@@ -219,6 +220,7 @@ function showRestoreChoice(data) {
       </div>`;
     const finish = (choice) => {
       modal.remove();
+      releaseFocus();
       resolve(choice);
     };
     modal.addEventListener("click", (event) => {
@@ -234,7 +236,7 @@ function showRestoreChoice(data) {
       .querySelector(".restore-choice-cancel")
       ?.addEventListener("click", () => finish("cancel"));
     document.body.appendChild(modal);
-    modal.querySelector(".restore-choice-btn-merge")?.focus();
+    const releaseFocus = focusDialog(modal, modal.querySelector(".restore-choice-cancel"), () => finish("cancel"));
   });
 }
 

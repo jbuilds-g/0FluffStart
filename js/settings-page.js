@@ -1,3 +1,4 @@
+import { scrollBehavior } from "./utils.js";
 import "./main.js";
 import { store } from "./store.js";
 import { renderLinkManager } from "./links.js";
@@ -78,7 +79,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     passive: true,
   });
   scrollAnchor.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   });
   updateSettingsScrollAnchor();
 
@@ -338,7 +339,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     picker.setAttribute("role", "radiogroup");
     picker.setAttribute(
       "aria-label",
-      picker.dataset.label || "Settings option",
+      picker.closest(".setting-row")?.querySelector("h3")?.textContent.trim() || "Settings option",
     );
     picker
       .querySelector(".select-trigger")
@@ -346,6 +347,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const dropdown = picker.querySelector(".select-dropdown");
     dropdown?.classList.remove("hidden");
+    dropdown?.removeAttribute("role");
 
     const options = Array.from(picker.querySelectorAll(".select-option"));
     options.forEach((option) => {
@@ -355,14 +357,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       labelEl.className = "settings-clock-label";
       labelEl.textContent = label;
       option.replaceChildren(preview, labelEl);
+      option.removeAttribute("aria-selected");
       option.setAttribute("role", "radio");
       option.setAttribute("tabindex", "0");
       option.setAttribute("aria-label", label);
-      option.addEventListener("click", () => {
-        options.forEach((item) =>
-          item.setAttribute("aria-checked", item === option ? "true" : "false"),
-        );
-      });
       option.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
@@ -376,9 +374,9 @@ document.addEventListener("DOMContentLoaded", async () => {
           event.key === "ArrowRight"
             ? (index + 1) % options.length
             : (index - 1 + options.length) % options.length;
-        options[next]?.focus();
+        options[next]?.focus({ preventScroll: true });
         options[next]?.scrollIntoView({
-          behavior: "smooth",
+          behavior: scrollBehavior(),
           block: "nearest",
           inline: "center",
         });
@@ -458,8 +456,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const themeSelect = document.getElementById("themeSelect");
   themeSelect?.addEventListener("change", () => updateThemePreview());
 
-  const clockPicker = document.getElementById("clockStyleSelect");
-  let clockPreviewOptions = [];
+  const clockPreviewOptions = [];
 
   const formatPreviewTime = (date, settings) => {
     const format = settings.clockFormat || "24h";
@@ -484,77 +481,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   ) => {
     if (!clockPreviewOptions.length) return;
     const time = formatPreviewTime(new Date(), settings);
-    clockPreviewOptions.forEach(({ preview }) => {
+    clockPreviewOptions.forEach((preview) => {
       preview.textContent = time;
     });
   };
 
-  if (clockPicker) {
-    clockPicker.classList.add("clock-style-picker");
-    clockPicker.setAttribute("role", "radiogroup");
-    clockPicker.setAttribute("aria-label", "Clock style");
-
-    const dropdown = clockPicker.querySelector(".select-dropdown");
-    dropdown?.classList.remove("hidden");
-
-    const options = Array.from(clockPicker.querySelectorAll(".select-option"));
-    clockPreviewOptions = options.map((option) => {
-      const value = option.dataset.value || "default";
-      const label = option.textContent.trim();
-      const preview = document.createElement("span");
-      preview.className = `clock clock-style-${value} settings-clock-preview`;
-      preview.setAttribute("aria-hidden", "true");
-
-      const labelEl = document.createElement("span");
-      labelEl.className = "settings-clock-label";
-      labelEl.textContent = label;
-      option.replaceChildren(preview, labelEl);
-
-      option.setAttribute("role", "radio");
-      option.setAttribute("tabindex", "0");
-      option.setAttribute("aria-label", label);
-      option.addEventListener("click", () => {
-        options.forEach((item) =>
-          item.setAttribute("aria-checked", item === option ? "true" : "false"),
-        );
-      });
-      option.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          option.click();
-          return;
-        }
-        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-        event.preventDefault();
-        const index = options.indexOf(option);
-        const next =
-          event.key === "ArrowRight"
-            ? (index + 1) % options.length
-            : (index - 1 + options.length) % options.length;
-        options[next]?.focus();
-        options[next]?.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
-          inline: "center",
-        });
-      });
-
-      return { preview };
-    });
-
-    const syncClockSelection = () => {
-      const value = clockPicker.dataset.value;
-      options.forEach((option) =>
-        option.setAttribute(
-          "aria-checked",
-          option.dataset.value === value ? "true" : "false",
-        ),
-      );
-    };
-
-    clockPicker.addEventListener("change", syncClockSelection);
-    syncClockSelection();
-  }
+  setupVisualPicker("clockStyleSelect", (option) => {
+    const preview = document.createElement("span");
+    preview.className = `clock clock-style-${option.dataset.value || "default"} settings-clock-preview`;
+    preview.setAttribute("aria-hidden", "true");
+    clockPreviewOptions.push(preview);
+    return preview;
+  });
 
   await store.init();
   renderLinkManager();

@@ -902,7 +902,7 @@ function bindStaticEvents() {
   if (resetSettingsBtn) {
     resetSettingsBtn.addEventListener("click", async () => {
       const confirmed = await customConfirm(
-        "All custom preferences, links, and saved folders will be permanently deleted. This action cannot be undone.",
+        "Reset your settings, Quick Links, and search history to their defaults? You can recover your current setup with Restore Previous.",
         "Reset Everything?",
       );
       if (confirmed) {

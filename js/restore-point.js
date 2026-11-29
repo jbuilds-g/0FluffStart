@@ -1,3 +1,4 @@
+import { focusDialog } from "./utils.js";
 import { store } from "./store.js";
 import { getDBValue, putDBValue, deleteDBValue, withBackgroundChange } from "./indexed-db.js";
 
@@ -96,6 +97,7 @@ function showConfirm() {
       </div>`;
     const finish = (value) => {
       modal.remove();
+      releaseFocus();
       resolve(value);
     };
     modal
@@ -108,7 +110,7 @@ function showConfirm() {
       if (event.target === modal) finish(false);
     });
     document.body.appendChild(modal);
-    modal.querySelector("[data-cancel]").focus();
+    const releaseFocus = focusDialog(modal, modal.querySelector("[data-cancel]"), () => finish(false));
   });
 }
 

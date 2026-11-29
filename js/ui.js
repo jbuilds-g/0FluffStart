@@ -1,5 +1,5 @@
 import { DEFAULT_SETTINGS, store } from "./store.js";
-import { sanitizeUrl } from "./utils.js";
+import { sanitizeUrl, focusDialog } from "./utils.js";
 import { saveBgToDB, getBgFromDB, clearBgFromDB } from "./storage.js";
 import { MaterialYouEngine } from "./material-you-engine.js";
 import { APP_VERSION } from "./version.js";
@@ -223,6 +223,7 @@ let cachedTimeString = null;
 
 export function initCustomSelects() {
   document.querySelectorAll(".custom-select").forEach((cs) => {
+    if (cs.matches("[role=radiogroup]")) return;
     const trigger = cs.querySelector(".select-trigger");
     const dropdown = cs.querySelector(".select-dropdown");
     const options = cs.querySelectorAll(".select-option");
@@ -271,19 +272,9 @@ export function initCustomSelects() {
     const option = e.target.closest(".select-option");
     if (option && selectContainer) {
       const value = option.dataset.value;
-      const label = option.textContent.trim();
-      const labelEl = selectContainer.querySelector(".selected-text");
       const dropdown = selectContainer.querySelector(".select-dropdown");
       const currentTrigger = selectContainer.querySelector(".select-trigger");
-
-      if (labelEl) labelEl.textContent = label;
-      selectContainer.dataset.value = value;
-
-      selectContainer.querySelectorAll(".select-option").forEach((opt) => {
-        const isSelected = opt === option;
-        opt.classList.toggle("selected", isSelected);
-        opt.setAttribute("aria-selected", isSelected ? "true" : "false");
-      });
+      setCustomSelectValue(selectContainer.id, value);
 
       selectContainer.classList.remove("open");
       dropdown?.classList.add("hidden");
@@ -349,9 +340,11 @@ export function setCustomSelectValue(selectId, value) {
     selectEl.querySelectorAll(".select-option").forEach((item) => {
       const selected = item === option;
       item.classList.toggle("selected", selected);
-      item.setAttribute("aria-selected", String(selected));
       if (selectEl.classList.contains("clock-style-picker")) {
+        item.removeAttribute("aria-selected");
         item.setAttribute("aria-checked", String(selected));
+      } else {
+        item.setAttribute("aria-selected", String(selected));
       }
     });
     const labelEl = selectEl.querySelector(".selected-text");
@@ -1130,8 +1123,10 @@ export function customConfirm(message, title = "Are you sure?") {
     modal.classList.add("active");
     document.body.classList.add("modal-open");
 
+    modal.setAttribute("aria-labelledby", titleEl.id);
     const cleanup = () => {
       modal.classList.remove("active");
+      releaseFocus();
       if (!document.querySelector(".modal.active")) {
         document.body.classList.remove("modal-open");
       }
@@ -1149,6 +1144,7 @@ export function customConfirm(message, title = "Are you sure?") {
       resolve(true);
     };
 
+    const releaseFocus = focusDialog(modal, cancelBtn, onCancel);
     cancelBtn.addEventListener("click", onCancel);
     confirmBtn.addEventListener("click", onConfirm);
   });

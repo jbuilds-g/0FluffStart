@@ -1,7 +1,7 @@
 import { customConfirm, loadSettings, showToast } from "./ui.js";
 import { CustomCursorEngine } from "./cursor.js";
 import { store } from "./store.js";
-import { generateId } from "./utils.js";
+import { generateId, scrollBehavior, focusDialog } from "./utils.js";
 import { getFolderDepth } from "./links.js";
 import { installQuickLinksDragEngine } from "./quick-links-drag.js?v=17";
 
@@ -305,6 +305,8 @@ function navigate(folderId) {
   render();
 }
 
+let releaseEditorFocus;
+
 function openEditor(id = null, folderMode = false) {
   editingId = id;
   creatingFolder = folderMode;
@@ -322,11 +324,12 @@ function openEditor(id = null, folderMode = false) {
   urlInput.value = link?.url || "";
   urlRow.classList.toggle("hidden", !!(id && link?.isFolder) || folderMode);
   editor.classList.remove("hidden");
-  nameInput.focus();
+  releaseEditorFocus = focusDialog(editor, nameInput, closeEditor);
 }
 
 function closeEditor() {
   editor.classList.add("hidden");
+  releaseEditorFocus?.();
   editingId = null;
   creatingFolder = false;
 }
@@ -367,17 +370,13 @@ async function saveEditor() {
     });
   }
 
+  const message = editingId
+    ? (links.find(link => link.id === editingId)?.isFolder ? "Folder updated" : "Link updated")
+    : (creatingFolder ? "Folder created" : "Link added");
   await store.setState({ links });
   closeEditor();
   render();
-  showToast(
-    editingId
-      ? "Quick link updated"
-      : creatingFolder
-        ? "Folder created"
-        : "Link added",
-    "success",
-  );
+  showToast(message, "success");
 }
 
 async function deleteItem(id) {
@@ -497,6 +496,7 @@ function openMoveToPicker(itemId) {
   document.body.appendChild(overlay);
   function close() {
     overlay.remove();
+    releaseFocus();
   }
   function choice(label, parentId) {
     const button = document.createElement("button");
@@ -683,7 +683,7 @@ function openMoveToPicker(itemId) {
     if (event.target === overlay) close();
   });
   showDestinations();
-  list.querySelector("button")?.focus();
+  const releaseFocus = focusDialog(panel, list.querySelector("button") || cancel, close);
 }
 async function performDrop(state) {
   const links = [...(store.getState().links || [])];
@@ -869,7 +869,7 @@ if (focusId) {
     );
     if (targetCard) {
       targetCard.classList.add("context-target-highlight");
-      targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      targetCard.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
 
       const clearHighlight = () => {
         targetCard.classList.remove("context-target-highlight");

@@ -1,3 +1,4 @@
+import { scrollBehavior } from "./utils.js";
 const SEARCH_ICON =
   '<span class="icon-mask icon-search" aria-hidden="true"></span>';
 const CLOSE_ICON =
@@ -226,7 +227,7 @@ export function initSettingsPageSearch() {
     const input = desktop.querySelector("input");
     input?.focus();
     input?.select();
-    header.scrollIntoView({ behavior: "smooth", block: "start" });
+    header.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   };
 
   const searchBackdrop = document.createElement("div");
@@ -446,7 +447,7 @@ export function initSettingsPageSearch() {
       if (!target) return;
 
       target.scrollIntoView({
-        behavior: "smooth",
+        behavior: scrollBehavior(),
         block: "center",
         inline: "nearest",
       });
