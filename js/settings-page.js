@@ -353,20 +353,32 @@ document.addEventListener("DOMContentLoaded", async () => {
     dropdown?.removeAttribute("role");
 
     if (dropdown && ["themeSelect", "clockStyleSelect"].includes(selectId)) {
-      const hint = document.createElement("small");
-      hint.className = "picker-scroll-hint";
-      picker.appendChild(hint);
-      const updateHint = () => {
-        const remaining = dropdown.scrollWidth - dropdown.clientWidth;
-        hint.hidden = remaining <= 1;
-        const left = dropdown.scrollLeft > 1;
-        const right = remaining - dropdown.scrollLeft > 1;
-        hint.textContent = left && right ? "← Swipe for more →" :
-          left ? "← More options" : "More options →";
+      picker.classList.add("scrollable-picker");
+      const makeArrow = (side, direction) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "picker-arrow picker-arrow-" + side;
+        button.setAttribute("aria-label", "Scroll " + picker.getAttribute("aria-label") + " " + side);
+        button.addEventListener("click", () => {
+          dropdown.scrollBy({
+            left: direction * Math.max(1, dropdown.clientWidth - 48),
+            behavior: scrollBehavior(),
+          });
+        });
+        picker.appendChild(button);
+        return button;
       };
-      dropdown.addEventListener("scroll", updateHint, { passive: true });
-      new ResizeObserver(updateHint).observe(dropdown);
-      updateHint();
+      const left = makeArrow("left", -1);
+      const right = makeArrow("right", 1);
+      const updateEdges = () => {
+        left.hidden = dropdown.scrollLeft <= 1;
+        right.hidden = dropdown.scrollWidth - dropdown.clientWidth - dropdown.scrollLeft <= 1;
+        dropdown.classList.toggle("fade-left", !left.hidden);
+        dropdown.classList.toggle("fade-right", !right.hidden);
+      };
+      dropdown.addEventListener("scroll", updateEdges, { passive: true });
+      new ResizeObserver(updateEdges).observe(dropdown);
+      updateEdges();
     }
 
     const options = Array.from(picker.querySelectorAll(".select-option"));
