@@ -21,6 +21,7 @@ const ignoreList = [
   "TAGS.md",
   ".github",
   ".gitignore",
+  ".prettierignore",
   "notes.js",
   "popup.js",
   "popup.html",
