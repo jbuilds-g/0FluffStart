@@ -352,6 +352,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     dropdown?.classList.remove("hidden");
     dropdown?.removeAttribute("role");
 
+    if (dropdown && ["themeSelect", "clockStyleSelect"].includes(selectId)) {
+      const hint = document.createElement("small");
+      hint.className = "picker-scroll-hint";
+      picker.appendChild(hint);
+      const updateHint = () => {
+        const remaining = dropdown.scrollWidth - dropdown.clientWidth;
+        hint.hidden = remaining <= 1;
+        const left = dropdown.scrollLeft > 1;
+        const right = remaining - dropdown.scrollLeft > 1;
+        hint.textContent = left && right ? "← Swipe for more →" :
+          left ? "← More options" : "More options →";
+      };
+      dropdown.addEventListener("scroll", updateHint, { passive: true });
+      new ResizeObserver(updateHint).observe(dropdown);
+      updateHint();
+    }
+
     const options = Array.from(picker.querySelectorAll(".select-option"));
     options.forEach((option) => {
       const label = option.textContent.trim();

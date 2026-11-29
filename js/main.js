@@ -382,14 +382,12 @@ function bindStaticEvents() {
     mobileSearchPill.addEventListener("click", () => {
       searchBarContainer.classList.add("mobile-expanded");
       searchBackdrop.classList.add("active");
-      mobileSearchPill.classList.add("hidden");
       document.getElementById("searchInput")?.focus();
     });
 
     searchBackdrop.addEventListener("click", () => {
       searchBarContainer.classList.remove("mobile-expanded");
       searchBackdrop.classList.remove("active");
-      mobileSearchPill.classList.add("hidden");
       document.getElementById("searchInput")?.blur();
     });
   }

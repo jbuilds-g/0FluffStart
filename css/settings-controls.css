@@ -908,3 +908,15 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   justify-content: flex-start;
   gap: 12px;
 }
+
+.picker-scroll-hint {
+  display: none;
+}
+@media (max-width: 900px) and (pointer: coarse) {
+  .picker-scroll-hint:not([hidden]) {
+    display: block;
+    text-align: end;
+    font-size: 0.75rem;
+    color: var(--dim);
+  }
+}
