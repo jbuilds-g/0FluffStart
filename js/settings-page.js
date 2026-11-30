@@ -1,5 +1,6 @@
 import { scrollBehavior } from "./utils.js";
 import "./main.js";
+import { autoSaveSettings, setCustomSelectValue } from "./ui.js";
 import { store } from "./store.js";
 import { renderLinkManager } from "./links.js";
 import { initSettingsPageSearch } from "./settings-search.js";
@@ -278,39 +279,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     syncScrollbarTheme();
   });
 
-  const updateThemePreview = (settings = store.getState().settings || {}) => {
-    const select = document.getElementById("themeSelect");
-    const materialOption = select?.querySelector(
-      '.select-option[data-value="material-you"]',
-    );
-    if (!select || !materialOption) return;
-
-    const palette = settings.materialYouPalette;
-    const colors = palette
-      ? [
-          palette["--bg"],
-          palette["--md-sys-color-secondary"] || palette["--card"],
-          palette["--md-sys-color-tertiary"] || palette["--card-hover"],
-          palette["--md-sys-color-primary"] || palette["--accent"],
-        ].filter(Boolean)
-      : [];
-    const hasCustomBackground =
-      settings.backgroundImage === "indexeddb" ||
-      (typeof settings.backgroundImage === "string" &&
-        /^https?:\/\//i.test(settings.backgroundImage));
-    const materialPreview = buildThemePreviewGradient(
-      colors.length && hasCustomBackground
-        ? colors
-        : themePreviewColors["material-you"],
-    );
-
-    materialOption.style.setProperty("--theme-preview", materialPreview);
-    const materialPreviewEl = materialOption.querySelector(
-      ".settings-theme-preview",
-    );
-    if (materialPreviewEl) materialPreviewEl.style.background = materialPreview;
-  };
-
   scrollbarThemeObserver.observe(document.body, {
     attributes: true,
     attributeFilter: ["class", "style"],
@@ -320,7 +288,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     dark: ["#000000", "#141418", "#00aaff"],
     amoled: ["#000000", "#000000", "#ffffff"],
     light: ["#f2f2f7", "#ffffff", "#007aff"],
-    "material-you": ["#ff6b6b", "#06d6a0", "#118ab2"],
     cyberpunk: ["#050505", "#121212", "#f0e600"],
     sunset: ["#2d1b2e", "#442646", "#ef476f"],
     forest: ["#1a2f1a", "#2d4c2d", "#c3e6c3"],
@@ -490,7 +457,32 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   const themeSelect = document.getElementById("themeSelect");
-  themeSelect?.addEventListener("change", () => updateThemePreview());
+  const modeToggle = document.getElementById("expressiveModeToggle");
+  const themeHint = document.getElementById("expressiveThemeHint");
+  const themeOptions = Array.from(themeSelect.querySelectorAll(".select-option"));
+  const regularTheme = (settings) => {
+    const value = settings.theme === "material-you" ? settings.previousTheme : settings.theme;
+    return themeOptions.some((option) => option.dataset.value === value) ? value : "dark";
+  };
+
+  const syncThemeControls = (settings) => {
+    const expressive = settings.theme === "material-you";
+    modeToggle.checked = expressive;
+    themeHint.hidden = !expressive;
+    setCustomSelectValue("themeSelect", regularTheme(settings));
+    for (const option of themeOptions) {
+      option.setAttribute("aria-disabled", String(expressive));
+      option.tabIndex = expressive ? -1 : 0;
+    }
+  };
+
+  modeToggle.addEventListener("change", () => {
+    const previousTheme = regularTheme(store.getState().settings);
+    autoSaveSettings({ previousTheme, theme: modeToggle.checked ? "material-you" : previousTheme });
+  });
+  themeSelect.addEventListener("change", () => {
+    if (!modeToggle.checked) autoSaveSettings({ theme: themeSelect.dataset.value });
+  });
 
   const clockPreviewOptions = [];
 
@@ -536,7 +528,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   store.subscribe((prevState, currentState) => {
     if (prevState.settings !== currentState.settings) {
       syncScrollbarTheme();
-      updateThemePreview(currentState.settings || {});
+      syncThemeControls(currentState.settings || {});
       updateClockStylePreviews(currentState.settings || {});
     }
     if (
@@ -548,9 +540,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   syncScrollbarTheme();
-  updateThemePreview();
+  syncThemeControls(store.getState().settings);
   updateClockStylePreviews();
-  window.setTimeout(updateThemePreview, 0);
   window.setInterval(() => updateClockStylePreviews(), 1000);
   initSettingsPageSearch();
 

@@ -415,11 +415,6 @@ function bindStaticEvents() {
   if (userNameInput)
     userNameInput.addEventListener("input", debouncedSaveUsername);
 
-  const themeSelect = document.getElementById("themeSelect");
-  if (themeSelect) {
-    themeSelect.addEventListener("change", () => autoSaveSettings());
-  }
-
   const clockStyleSelect = document.getElementById("clockStyleSelect");
   if (clockStyleSelect)
     clockStyleSelect.addEventListener("change", () => autoSaveSettings());

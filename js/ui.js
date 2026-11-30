@@ -270,7 +270,7 @@ export function initCustomSelects() {
     }
 
     const option = e.target.closest(".select-option");
-    if (option && selectContainer) {
+    if (option && selectContainer && option.getAttribute("aria-disabled") !== "true") {
       const value = option.dataset.value;
       const dropdown = selectContainer.querySelector(".select-dropdown");
       const currentTrigger = selectContainer.querySelector(".select-trigger");
@@ -465,12 +465,6 @@ export function toggleEngineDropdown() {
  * Declarative specification mapping setting keys to DOM element attributes and control types.
  */
 const SETTINGS_MAP = [
-  {
-    key: "theme",
-    id: "themeSelect",
-    type: "custom-select",
-    defaultVal: "dark",
-  },
   {
     key: "clockStyle",
     id: "clockStyleSelect",
