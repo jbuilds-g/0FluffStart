@@ -100,18 +100,6 @@
                 </div>
               </div>
 
-              <div class="setting-row setting-row-control">
-                <div class="setting-copy">
-                  <div class="setting-header"><h3>Material 3 Expressive</h3></div>
-                  <p id="expressiveThemeHint" hidden>Turn off Material 3 Expressive to choose a theme.</p>
-                </div>
-                <label class="radio-option switch">
-                  <span class="switch-track" aria-hidden="true"><span class="switch-thumb"><span class="icon-mask icon-check"></span></span></span>
-                  <input type="checkbox" role="switch" id="expressiveModeToggle" />
-                  Enable Material 3 Expressive
-                </label>
-              </div>
-
               <div class="setting-row setting-row-input">
                 <div class="setting-copy">
                   <div class="setting-header">
@@ -133,11 +121,10 @@
                       style="width: 14px; height: 14px"
                       aria-hidden="true"
                     ></span>
-                    Controls the dashboard's color palette, surfaces, borders,
-                    and overall visual style.
+                    <span id="themePickerHelp">Controls the dashboard's color palette, surfaces, borders, and overall visual style.</span>
                   </div>
                 </div>
-                <div class="custom-select" id="themeSelect" data-value="dark">
+                <div class="custom-select" id="themeSelect" data-value="dark" aria-describedby="themePickerHelp">
                   <div class="select-trigger">
                     <span class="selected-text">OLED Dark</span
                     ><span class="select-arrow"
@@ -195,6 +182,19 @@
                     <div class="select-option" data-value="evergreen-archive">
                       Evergreen Archive
                     </div>
+                  </div>
+                </div>
+                <div class="setting-option">
+                  <label class="radio-option switch">
+                    <span class="switch-track" aria-hidden="true">
+                      <span class="switch-thumb"><span class="icon-mask icon-check"></span></span>
+                    </span>
+                    <input type="checkbox" role="switch" id="expressiveModeToggle" aria-describedby="expressiveModeHelp" />
+                    Enable Material 3 Expressive
+                  </label>
+                  <div class="setting-option-help" id="expressiveModeHelp">
+                    <span class="icon-mask icon-help" aria-hidden="true"></span>
+                    Uses colors from your wallpaper and changes the shape and motion of dashboard controls.
                   </div>
                 </div>
               </div>

@@ -575,11 +575,6 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   white-space: normal;
 }
 
-#expressiveThemeHint {
-  margin: 4px 0 0;
-  color: var(--dim);
-  font-size: 0.85rem;
-}
 #themeSelect .select-option[aria-disabled="true"] {
   opacity: 0.55;
   filter: grayscale(1);

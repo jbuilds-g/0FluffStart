@@ -458,7 +458,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const themeSelect = document.getElementById("themeSelect");
   const modeToggle = document.getElementById("expressiveModeToggle");
-  const themeHint = document.getElementById("expressiveThemeHint");
+  const themeHelp = document.getElementById("themePickerHelp");
+  const regularThemeHelp = themeHelp.textContent;
   const themeOptions = Array.from(themeSelect.querySelectorAll(".select-option"));
   const regularTheme = (settings) => {
     const value = settings.theme === "material-you" ? settings.previousTheme : settings.theme;
@@ -468,7 +469,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const syncThemeControls = (settings) => {
     const expressive = settings.theme === "material-you";
     modeToggle.checked = expressive;
-    themeHint.hidden = !expressive;
+    themeHelp.textContent = expressive
+      ? "Turn off Material 3 Expressive below to choose a theme."
+      : regularThemeHelp;
     setCustomSelectValue("themeSelect", regularTheme(settings));
     for (const option of themeOptions) {
       option.setAttribute("aria-disabled", String(expressive));
