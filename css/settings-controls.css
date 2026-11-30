@@ -958,3 +958,55 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
 .picker-arrow-right { right: 0; }
 .picker-arrow-left { left: 0; }
 .picker-arrow-left::after { transform: rotate(-135deg); }
+
+body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect) .select-dropdown {
+  gap: 2px;
+}
+body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect) .select-option {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--text);
+  border-color: transparent;
+  border-radius: 4px;
+  transition: border-radius 220ms var(--md-sys-motion-spatial-fast);
+}
+body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect) .select-option:first-child {
+  border-start-start-radius: 24px;
+  border-end-start-radius: 24px;
+}
+body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect) .select-option:last-child {
+  border-start-end-radius: 24px;
+  border-end-end-radius: 24px;
+}
+/* The global Material dropdown sets hover and selected colors with !important. */
+body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect) .select-option:is(.selected, :hover:not([aria-disabled="true"]), :focus-visible) {
+  background-color: var(--md-sys-color-secondary-container) !important;
+  color: var(--md-sys-color-on-secondary-container) !important;
+  border-radius: 20px;
+}
+body.material-you #themeSelect .select-option[aria-disabled="true"]:hover:not(.selected) {
+  background-color: var(--md-sys-color-surface-container-high) !important;
+  color: var(--text) !important;
+}
+body.material-you #data button.secondary {
+  border-radius: 24px;
+  transition: border-radius 220ms var(--md-sys-motion-spatial-fast),
+    background-color 160ms var(--md-sys-motion-effects-default);
+}
+body.material-you #data button.secondary:not(.danger-btn) {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  border-color: transparent;
+}
+body.material-you #data button.secondary:enabled:is(:hover, :focus-visible, :active) {
+  border-radius: 12px;
+}
+body.material-you #data button.secondary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect) .select-option,
+  body.material-you #data button.secondary {
+    transition: none;
+  }
+}

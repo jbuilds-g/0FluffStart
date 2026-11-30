@@ -1300,3 +1300,44 @@ body.amoled .quick-links-move-panel {
     transition: none !important;
   }
 }
+
+body.material-you .quick-links-toolbar {
+  background: var(--md-sys-color-surface-container-high);
+  border-color: transparent;
+  border-radius: 999px;
+}
+body.material-you .quick-link-add-card {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  border: 2px solid transparent;
+  border-radius: 20px;
+}
+body.material-you .quick-link-add-link {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+body.material-you .quick-link-add-label {
+  color: inherit;
+}
+body.material-you .quick-link-add-card:is(:hover, :focus-visible) {
+  border-color: currentColor;
+}
+body.material-you .quick-links-editor-card {
+  background: var(--md-sys-color-surface-container-high);
+  border-color: transparent;
+  border-radius: 28px;
+}
+/* Manager cards also use .link-item, so links.css supplies the dashboard icon morph.
+   Keep the icon stationary while dragging or when reduced motion is requested. */
+body.material-you .quick-links-grid-drag-active .quick-link-card .link-icon-circle,
+body.material-you .quick-link-drag-preview .link-icon-circle {
+  transform: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.material-you .quick-link-card:is(:hover, :active) .link-icon-circle,
+  body.material-you .quick-link-add-card:is(:hover, :active, :focus-visible) {
+    transform: none;
+    transition: none;
+  }
+}
