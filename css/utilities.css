@@ -85,6 +85,38 @@ body.modal-open {
   color: var(--delete);
 }
 
+/* M3 Expressive Snackbar / Toast Styling */
+body.material-you .toast {
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface, var(--text));
+  border: 1px solid var(--md-sys-color-outline-variant, var(--border));
+  border-radius: var(--md-sys-shape-corner-large, 16px);
+  padding: 12px 18px;
+  box-shadow: var(--md-sys-elevation-level3-shadow);
+  transition:
+    opacity 220ms var(--md-sys-motion-effects-default, ease),
+    transform 340ms
+      var(--md-sys-motion-spatial-default, cubic-bezier(0.34, 1.45, 0.64, 1));
+}
+
+body.material-you .toast.success {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border-color: transparent;
+}
+
+body.material-you .toast.error {
+  background: var(--md-sys-color-surface-container-highest);
+  border-color: var(--delete);
+  color: var(--delete);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.material-you .toast {
+    transition: none;
+  }
+}
+
 /* --- DEVICE-SPECIFIC SETTINGS VISIBILITY --- */
 @media (min-width: 851px) {
   .mobile-only-setting {

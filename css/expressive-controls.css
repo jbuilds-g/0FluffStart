@@ -1,17 +1,15 @@
-/* Reusable Material 3 Expressive controls. Colors follow the active theme. */
-body.material-you {
-  --expressive-primary: var(--accent);
-  --expressive-on-primary: var(--bg);
-  --expressive-track: var(
-    --md-sys-color-surface-container-highest,
-    var(--card-hover)
-  );
-  --expressive-outline: var(--dim);
-  --expressive-motion: cubic-bezier(0.34, 1.56, 0.64, 1);
+/* =========================================
+   SHARED & MATERIAL 3 EXPRESSIVE CONTROLS
+   ========================================= */
+
+body {
+  --control-shape: min(9999px, max(0px, var(--radius, 12px)));
+  --control-motion: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --control-effects: cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Accessible switch: the native checkbox remains the interactive control. */
-body.material-you .switch {
+/* --- 1. SHARED SWITCHES --- */
+body .switch {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -29,22 +27,7 @@ body.material-you .switch {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-body.material-you .switch input[type="checkbox"] {
-  position: absolute !important;
-  top: 50% !important;
-  right: 0 !important;
-  left: auto !important;
-  transform: translateY(-50%);
-  z-index: 2;
-  width: 52px !important;
-  min-width: 52px !important;
-  height: 32px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  opacity: 0 !important;
-  cursor: pointer;
-}
-body.material-you .switch-track {
+body .switch-track {
   position: relative;
   display: inline-flex;
   flex: 0 0 52px;
@@ -52,14 +35,14 @@ body.material-you .switch-track {
   height: 32px;
   box-sizing: border-box;
   align-items: center;
-  border: 2px solid var(--expressive-outline);
-  border-radius: 9999px;
-  background: transparent;
+  border: 2px solid var(--border);
+  border-radius: var(--control-shape);
+  background: var(--card-hover);
   transition:
-    background-color 220ms var(--expressive-motion),
-    border-color 220ms ease;
+    background-color 200ms var(--control-effects),
+    border-color 200ms var(--control-effects);
 }
-body.material-you .switch-thumb {
+body .switch-thumb {
   position: absolute;
   top: 50%;
   left: 5px;
@@ -69,75 +52,67 @@ body.material-you .switch-thumb {
   box-sizing: border-box;
   place-items: center;
   transform: translateY(-50%);
-  border-radius: 50%;
-  background: var(--expressive-outline);
-  color: var(--expressive-on-primary);
+  border-radius: min(50%, var(--control-shape));
+  background: var(--dim);
+  color: var(--bg);
   transition:
-    width 260ms var(--expressive-motion),
-    height 260ms var(--expressive-motion),
-    left 260ms var(--expressive-motion),
-    background-color 220ms ease;
+    width 280ms var(--control-motion),
+    height 280ms var(--control-motion),
+    left 280ms var(--control-motion),
+    background-color 180ms var(--control-effects);
 }
-body.material-you .switch-thumb .icon-check {
+body .switch-thumb .icon-check {
+  display: block !important;
   width: 14px;
   height: 14px;
-  background: var(--text);
+  background: currentColor;
   opacity: 0;
   transform: scale(0.65);
   transition:
-    opacity 120ms ease,
-    transform 220ms var(--expressive-motion);
+    opacity 120ms var(--control-effects),
+    transform 240ms var(--control-motion);
 }
-body.material-you .switch:hover {
-  border-color: transparent;
-  background: transparent;
+body .switch:has(input:checked) .switch-track {
+  border-color: var(--accent);
+  background: var(--accent);
 }
-body.material-you .switch:has(input:checked) .switch-track {
-  border-color: transparent;
-  background: var(--expressive-primary);
-}
-body.material-you .switch:has(input:checked) .switch-thumb {
-  top: 50%;
+body .switch:has(input:checked) .switch-thumb {
   left: 24px;
   width: 24px;
   height: 24px;
-  background: var(--expressive-on-primary);
+  background: var(--bg);
 }
-body.material-you .switch:has(input:checked) .switch-thumb .icon-check {
+body .switch:has(input:checked) .switch-thumb .icon-check {
   opacity: 1;
   transform: scale(1);
 }
-body.material-you .switch:active .switch-thumb {
+body .switch:active .switch-thumb {
   left: 2px;
   width: 28px;
   height: 28px;
 }
-body.material-you .switch:has(input:checked):active .switch-thumb {
+body .switch:has(input:checked):active .switch-thumb {
   left: 22px;
 }
-body.material-you .switch:has(input:focus-visible) .switch-track {
-  outline: 3px solid var(--expressive-primary);
+body .switch:has(input:focus-visible) .switch-track {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
   outline-offset: 3px;
 }
-body.material-you .switch:has(input:disabled) {
+body .switch:has(input:disabled) {
   cursor: not-allowed;
   opacity: 0.48;
 }
-body.material-you .switch:has(input:disabled) .switch-track {
+body .switch:has(input:disabled) .switch-track {
   cursor: not-allowed;
 }
-body.material-you .switch input[type="checkbox"]::before,
-body.material-you .switch input[type="checkbox"]::after {
-  content: none !important;
-  display: none !important;
-}
-body.material-you .switch input[type="checkbox"] {
+body .switch input[type="checkbox"] {
   appearance: none !important;
   -webkit-appearance: none !important;
   position: absolute !important;
   top: 50% !important;
   right: 0 !important;
   left: auto !important;
+  z-index: 2;
   transform: translateY(-50%);
   width: 52px !important;
   min-width: 52px !important;
@@ -149,330 +124,21 @@ body.material-you .switch input[type="checkbox"] {
   background: transparent !important;
   box-shadow: none !important;
   opacity: 0 !important;
+  cursor: pointer;
 }
-body.material-you .switch input[type="checkbox"]::before,
-body.material-you .switch input[type="checkbox"]::after {
+body .switch input[type="checkbox"]::before,
+body .switch input[type="checkbox"]::after {
   content: none !important;
   display: none !important;
 }
-
-/* Native range input stays above the decorative track for pointer and keyboard input. */
-body.material-you .slider {
-  --v: 50%;
-  position: relative;
-  width: 100%;
-  height: 44px;
-  min-width: 0;
-  isolation: isolate;
-}
-body.material-you .slider-track-active,
-body.material-you .slider-track-inactive {
-  position: absolute;
-  top: 14px;
-  height: 16px;
-  box-sizing: border-box;
-  pointer-events: none;
-}
-body.material-you .slider-track-active {
-  left: 0;
-  width: max(0px, calc(var(--v) - 6px));
-  border-radius: 8px 2px 2px 8px;
-  background: var(--expressive-primary);
-}
-body.material-you .slider-track-inactive {
-  left: calc(var(--v) + 6px);
-  right: 0;
-  border-radius: 2px 8px 8px 2px;
-  background-color: var(--expressive-track);
-  background-image: radial-gradient(
-    circle at calc(100% - 8px) 50%,
-    var(--expressive-primary) 2px,
-    transparent 2.5px
-  );
-}
-body.material-you .slider-thumb {
-  position: absolute;
-  top: 0;
-  left: var(--v);
-  width: 4px;
-  height: 44px;
-  transform: translateX(-50%);
-  border-radius: 9999px;
-  background: var(--expressive-primary);
-  pointer-events: none;
-  transition: width 150ms ease;
-}
-body.material-you .slider:has(input:active) .slider-thumb {
-  width: 2px;
-}
-body.material-you .slider:has(input:focus-visible) .slider-thumb {
-  outline: 3px solid
-    color-mix(in srgb, var(--expressive-primary) 45%, transparent);
-  outline-offset: 3px;
-}
-body.material-you .slider input[type="range"] {
-  position: absolute !important;
-  z-index: 1;
-  inset: 0;
-  width: 100% !important;
-  height: 100% !important;
-  min-height: 44px;
-  box-sizing: border-box;
-  margin: 0 !important;
-  padding: 0 !important;
-  opacity: 0 !important;
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  background: transparent !important;
-  outline: none;
-}
-body.material-you .slider input[type="range"]::-webkit-slider-runnable-track {
-  height: 44px;
-  background: transparent;
-}
-body.material-you .slider input[type="range"]::-webkit-slider-thumb {
-  width: 44px;
-  height: 44px;
-  margin: 0;
-  appearance: none;
-  -webkit-appearance: none;
-  background: transparent;
-  box-shadow: none;
-}
-body.material-you .slider input[type="range"]::-moz-range-track {
-  height: 44px;
-  background: transparent;
-}
-body.material-you .slider input[type="range"]::-moz-range-thumb {
-  width: 44px;
-  height: 44px;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-/* Connected page navigation. Links remain links for browser semantics. */
-body.material-you .page-navigation {
-  gap: 2px;
-  padding: 4px;
-  border-radius: 9999px;
-}
-body.material-you .page-navigation a {
-  --segment-inset: 8px;
-  min-height: 40px;
-  padding-inline: 16px;
-  border: 0;
-  border-radius: var(--segment-left, var(--segment-inset))
-    var(--segment-right, var(--segment-inset))
-    var(--segment-right, var(--segment-inset))
-    var(--segment-left, var(--segment-inset));
-  color: var(--dim);
-  background: var(--expressive-track);
-  transition:
-    border-radius 400ms var(--expressive-motion),
-    background-color 200ms ease,
-    color 200ms ease;
-}
-body.material-you .page-navigation a:first-child {
-  --segment-left: 24px;
-}
-body.material-you .page-navigation a:last-child {
-  --segment-right: 24px;
-}
-body.material-you .page-navigation a[aria-current="page"] {
-  --segment-inset: 24px;
-  color: var(--expressive-on-primary);
-  background: var(--expressive-primary);
-  border-color: transparent;
-}
-body.material-you .page-navigation a:active {
-  --segment-inset: 4px;
-}
-body.material-you .page-navigation a:focus-visible {
-  position: relative;
-  z-index: 1;
-  outline: 3px solid var(--expressive-primary);
-  outline-offset: 2px;
-}
-@media (max-width: 520px) {
-  body.material-you .page-navigation a {
-    min-height: 38px;
-    padding-inline: 12px;
-    font-size: 0.76rem;
-  }
-}
-
-/* Filled floating-label text and URL fields. */
-body.material-you .field {
-  position: relative;
-  min-width: 0;
-  width: 100%;
-  box-sizing: border-box;
-  border-radius: 4px 4px 0 0;
-  background: color-mix(in srgb, var(--card-hover) 82%, var(--bg));
-  box-shadow: inset 0 -1px 0 var(--dim);
-}
-body.material-you .field > input {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  min-height: 56px;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 24px 16px 8px;
-  border: 0;
-  border-radius: inherit;
-  outline: none;
-  background: transparent;
-  box-shadow: none;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9rem;
-}
-body.material-you .field > input::placeholder {
-  color: transparent;
-}
-body.material-you .field > label {
-  position: absolute;
-  top: 18px;
-  left: 16px;
-  z-index: 1;
-  max-width: calc(100% - 32px);
-  overflow: hidden;
-  color: var(--dim);
-  font-size: 0.9rem;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  pointer-events: none;
-  transform-origin: left top;
-  transition:
-    translate 200ms ease,
-    font-size 200ms ease,
-    color 200ms ease;
-}
-body.material-you .field:focus-within > label,
-body.material-you .field:has(> input:not(:placeholder-shown)) > label {
-  translate: 0 -10px;
-  font-size: 0.7rem;
-}
-body.material-you .field:focus-within > label {
-  color: var(--accent);
-}
-body.material-you .field::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  z-index: 2;
-  height: 2px;
-  background: var(--accent);
-  scale: 0 1;
-  transform-origin: center;
-  transition: scale 250ms ease;
-  pointer-events: none;
-}
-body.material-you .field:focus-within::after {
-  scale: 1;
-}
-body.material-you .field:has(> input:disabled) {
-  opacity: 0.55;
-}
-body.material-you .field > input:focus-visible {
-  outline: none;
-}
-body.material-you .field > input:-webkit-autofill {
-  -webkit-text-fill-color: var(--text);
-  transition: background-color 9999s ease-out;
-}
-body.material-you .custom-background-url-row .field {
-  flex: 1.4;
-  min-width: 0;
-}
-body.material-you .custom-background-url-row .field > input,
-body.material-you .field > input.bg-url-input,
-body.material-you .field > input.custom-proxy-input {
-  width: 100%;
-  min-height: 56px;
-  height: 56px;
-  margin: 0;
-  padding: 24px 16px 8px;
-  border: 0;
-  border-radius: 4px 4px 0 0;
-  background: transparent;
-  box-shadow: none;
-}
-body.material-you .quick-links-editor-card .field {
-  margin-bottom: 14px;
-}
-body.material-you .quick-links-editor-card .field > label {
-  display: block;
+body .engine-item-actions .switch {
+  width: 52px;
+  min-height: 32px;
+  flex: 0 0 52px;
   gap: 0;
-  margin: 0;
-}
-body.material-you .quick-links-editor-card .field > input {
-  margin: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  body.material-you .switch-track,
-  body.material-you .switch-thumb,
-  body.material-you .switch-thumb .icon-check,
-  body.material-you .page-navigation a,
-  body.material-you .field > label,
-  body.material-you .field::after,
-  body.material-you .slider-thumb {
-    transition: none !important;
-  }
 }
 
-/* Dashboard navigation keeps its existing morphing container behavior. */
-body.material-you .dashboard-navigation {
-  gap: 2px;
-}
-body.material-you .dashboard-navigation a {
-  --segment-inset: 8px;
-  min-height: 38px;
-  padding-inline: 13px;
-  border: 0;
-  border-radius: var(--segment-left, var(--segment-inset))
-    var(--segment-right, var(--segment-inset))
-    var(--segment-right, var(--segment-inset))
-    var(--segment-left, var(--segment-inset));
-  background: var(--expressive-track);
-  color: var(--dim);
-  transition:
-    border-radius 400ms var(--expressive-motion),
-    background-color 200ms ease,
-    color 200ms ease;
-}
-body.material-you .dashboard-navigation a:first-child {
-  --segment-left: 24px;
-}
-body.material-you .dashboard-navigation a:last-child {
-  --segment-right: 24px;
-}
-body.material-you .dashboard-navigation a:hover {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--expressive-primary) 10%, var(--card));
-  color: var(--text);
-}
-body.material-you .dashboard-navigation a[aria-current="page"] {
-  --segment-inset: 24px;
-  background: var(--expressive-primary);
-  color: var(--expressive-on-primary);
-}
-body.material-you .dashboard-navigation a:active {
-  --segment-inset: 4px;
-}
-body.material-you .dashboard-navigation a:focus-visible {
-  position: relative;
-  z-index: 1;
-  outline: 3px solid var(--expressive-primary);
-  outline-offset: 2px;
-}
-
-/* Shared compact expressive slider, restored from the original Material You
-   implementation. The track stays solid with a single end-stop indicator. */
+/* --- 2. SHARED SLIDERS --- */
 body .slider {
   --v: 50%;
   position: relative;
@@ -516,7 +182,9 @@ body .slider-thumb {
   border-radius: 9999px;
   background: var(--accent);
   pointer-events: none;
-  transition: width 150ms ease;
+  transition:
+    width 200ms var(--control-motion),
+    box-shadow 160ms var(--control-effects);
 }
 body .slider:has(input:active) .slider-thumb {
   width: 2px;
@@ -567,153 +235,6 @@ body .slider input[type="range"]::-moz-range-thumb {
   box-shadow: none;
 }
 
-/* The check glyph belongs only to the Material You expressive switch. */
-body:not(.material-you) .switch-thumb .icon-check {
-  display: none !important;
-  opacity: 0 !important;
-}
-/* One floating-label field design across themes; theme tokens supply color. */
-/* Keep the shared filled-field surface borderless even when legacy input
-   selectors target URL/text inputs by type or utility class. */
-body .field > input[type="text"],
-body .field > input[type="url"],
-body .field > input.bg-url-input,
-body .field > input.custom-proxy-input {
-  border: 0 !important;
-  outline: none;
-  box-shadow: none !important;
-  background: transparent;
-}
-
-body .field {
-  position: relative;
-  min-width: 0;
-  width: 100%;
-  box-sizing: border-box;
-  border: 0;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--card-hover) 82%, var(--bg));
-  box-shadow: none;
-  transition: background-color 180ms ease;
-}
-body .field > input {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  min-height: 56px;
-  height: 56px;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 24px 16px 8px;
-  border: 0;
-  border-radius: inherit;
-  outline: none;
-  background: transparent;
-  box-shadow: none;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9rem;
-}
-body .field > input::placeholder {
-  color: transparent;
-  opacity: 0;
-}
-body .field > label {
-  position: absolute;
-  top: 18px;
-  left: 16px;
-  z-index: 1;
-  max-width: calc(100% - 32px);
-  overflow: hidden;
-  margin: 0;
-  color: var(--dim);
-  font-size: 0.9rem;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  pointer-events: none;
-  transform-origin: left top;
-  transition:
-    translate 200ms ease,
-    font-size 200ms ease,
-    color 200ms ease;
-}
-body .field:focus-within > label,
-body .field:has(> input:not(:placeholder-shown)) > label {
-  translate: 0 -10px;
-  font-size: 0.7rem;
-}
-body .field:focus-within > label {
-  color: var(--accent);
-}
-body .field::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -1px;
-  z-index: 2;
-  height: 2px;
-  border-radius: 9999px;
-  background: var(--accent);
-  scale: 0 1;
-  transform-origin: center;
-  transition: scale 240ms ease;
-  pointer-events: none;
-}
-body .field:focus-within::after {
-  scale: 1;
-}
-body .field:has(> input:disabled) {
-  opacity: 0.55;
-}
-@media (prefers-reduced-motion: reduce) {
-  body .slider-thumb,
-  body .field,
-  body .field > label,
-  body .field::after {
-    transition: none !important;
-  }
-}
-
-/* Shared theme-adaptive expressive controls. */
-body {
-  --control-shape: min(9999px, max(0px, var(--radius, 12px)));
-  --control-motion: cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-/* Inputs use the same filled floating-label field in every theme. */
-body .field {
-  border: 0;
-  border-radius: 4px 4px 0 0;
-  background: color-mix(in srgb, var(--card-hover) 82%, var(--bg));
-  box-shadow: inset 0 -1px 0 var(--dim);
-}
-body .field > input {
-  min-height: 56px;
-  height: 56px;
-  padding: 24px 16px 8px;
-  border: 0 !important;
-  border-radius: inherit;
-  outline: none;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-body .field > label {
-  top: 18px;
-  left: 16px;
-  margin: 0;
-}
-body .field::after {
-  inset: auto 0 0;
-  border-radius: 0;
-}
-body.material-you .field {
-  border-radius: 4px 4px 0 0;
-  box-shadow: inset 0 -1px 0 var(--dim);
-}
-body.material-you .field::after {
-  inset: auto 0 0;
-}
-
 /* Compact outlined value field used beside the shadow slider. */
 body .settings-page-shell .shadow-value-control {
   position: relative;
@@ -743,17 +264,119 @@ body .settings-page-shell .shadow-input-error:not([hidden]) {
   line-height: 1.3;
 }
 
-/* Theme-adaptive connected navigation. The theme's radius controls its
-   geometry, while the active segment keeps the same connected behavior. */
-body .page-navigation,
-body .dashboard-navigation {
-  gap: 2px;
+/* --- 3. SHARED FILLED FLOATING-LABEL FIELDS --- */
+body .field {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--card-hover) 82%, var(--bg));
+  box-shadow: inset 0 -1px 0 var(--dim);
+  transition: background-color 180ms var(--control-effects);
 }
+body .field > input,
+body .field > input[type="text"],
+body .field > input[type="url"],
+body .field > input.bg-url-input,
+body .field > input.custom-proxy-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  height: 56px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 24px 16px 8px;
+  border: 0 !important;
+  border-radius: inherit;
+  outline: none;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+body .field > input::placeholder {
+  color: transparent;
+  opacity: 0;
+}
+body .field > input:focus-visible {
+  outline: none;
+}
+body .field > input:-webkit-autofill {
+  -webkit-text-fill-color: var(--text);
+  transition: background-color 9999s ease-out;
+}
+body .field > label {
+  position: absolute;
+  top: 18px;
+  left: 16px;
+  z-index: 1;
+  max-width: calc(100% - 32px);
+  overflow: hidden;
+  margin: 0;
+  color: var(--dim);
+  font-size: 0.9rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transform-origin: left top;
+  transition:
+    translate 200ms var(--control-effects),
+    font-size 200ms var(--control-effects),
+    color 180ms var(--control-effects);
+}
+body .field:focus-within > label,
+body .field:has(> input:not(:placeholder-shown)) > label {
+  translate: 0 -10px;
+  font-size: 0.7rem;
+}
+body .field:focus-within > label {
+  color: var(--accent);
+}
+body .field::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 2px;
+  background: var(--accent);
+  scale: 0 1;
+  transform-origin: center;
+  transition: scale 240ms var(--control-effects);
+  pointer-events: none;
+}
+body .field:focus-within::after {
+  scale: 1;
+}
+body .field:has(> input:disabled) {
+  opacity: 0.55;
+}
+body .custom-background-url-row .field {
+  flex: 1.4;
+  min-width: 0;
+}
+body .quick-links-editor-card .field {
+  margin-bottom: 14px;
+}
+body .quick-links-editor-card .field > label {
+  display: block;
+  gap: 0;
+  margin: 0;
+}
+body .quick-links-editor-card .field > input {
+  margin: 0;
+}
+
+/* --- 4. SHARED CONNECTED PAGE NAVIGATION --- */
 body .page-navigation {
+  gap: 2px;
   border-radius: min(var(--radius, 12px), 24px);
 }
-body .page-navigation a,
-body .dashboard-navigation a {
+body .page-navigation a {
   --segment-inner-radius: min(var(--radius, 12px), 8px);
   --segment-outer-radius: min(var(--radius, 12px), 24px);
   min-height: 40px;
@@ -766,65 +389,36 @@ body .dashboard-navigation a {
   color: var(--dim);
   background: var(--card-hover);
   transition:
-    border-radius 300ms var(--control-motion),
-    background-color 180ms ease,
-    color 180ms ease;
+    border-radius 320ms var(--control-motion),
+    background-color 180ms var(--control-effects),
+    color 180ms var(--control-effects);
 }
-body .page-navigation a:first-child,
-body .dashboard-navigation a:first-child {
+body .page-navigation a:first-child {
   --segment-left: var(--segment-outer-radius);
 }
-body .page-navigation a:last-child,
-body .dashboard-navigation a:last-child {
+body .page-navigation a:last-child {
   --segment-right: var(--segment-outer-radius);
 }
-body .page-navigation a:hover,
-body .dashboard-navigation a:hover {
+body .page-navigation a:hover {
   color: var(--text);
   background: color-mix(in srgb, var(--accent) 12%, var(--card-hover));
   border-color: transparent;
 }
-body .page-navigation a[aria-current="page"],
-body .dashboard-navigation a[aria-current="page"] {
+body .page-navigation a[aria-current="page"] {
   --segment-left: var(--segment-outer-radius);
   --segment-right: var(--segment-outer-radius);
   color: var(--bg);
   background: var(--accent);
 }
-body .page-navigation a:active,
-body .dashboard-navigation a:active {
+body .page-navigation a:active {
   --segment-left: var(--segment-inner-radius);
   --segment-right: var(--segment-inner-radius);
 }
-body .page-navigation a:focus-visible,
-body .dashboard-navigation a:focus-visible {
+body .page-navigation a:focus-visible {
   position: relative;
   z-index: 1;
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-body.material-you .page-navigation,
-body.material-you .dashboard-navigation {
-  gap: 2px;
-}
-body.material-you .page-navigation a,
-body.material-you .dashboard-navigation a {
-  --segment-inner-radius: min(var(--radius, 12px), 8px);
-  --segment-outer-radius: min(var(--radius, 12px), 24px);
-  min-height: 40px;
-  padding-inline: 16px;
-  border: 0;
-  border-radius: var(--segment-left, var(--segment-inner-radius))
-    var(--segment-right, var(--segment-inner-radius))
-    var(--segment-right, var(--segment-inner-radius))
-    var(--segment-left, var(--segment-inner-radius));
-  color: var(--dim);
-  background: var(--card-hover);
-}
-body.material-you .page-navigation a[aria-current="page"],
-body.material-you .dashboard-navigation a[aria-current="page"] {
-  color: var(--bg);
-  background: var(--accent);
 }
 @media (max-width: 520px) {
   body .page-navigation a {
@@ -834,160 +428,210 @@ body.material-you .dashboard-navigation a[aria-current="page"] {
   }
 }
 
-/* Shared expressive switches. Shape follows each theme's radius token. */
-body .switch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  flex-direction: row-reverse;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-  min-height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
+/* =========================================
+   MATERIAL 3 EXPRESSIVE CONTROL OVERRIDES
+   ========================================= */
+body.material-you {
+  --expressive-primary: var(--md-sys-color-primary, var(--accent));
+  --expressive-on-primary: var(--md-sys-color-on-primary, var(--bg));
+  --expressive-track: var(
+    --md-sys-color-surface-container-highest,
+    var(--card-hover)
+  );
+  --expressive-outline: var(--md-sys-color-outline, var(--dim));
+  --expressive-motion: var(
+    --md-sys-motion-spatial-default,
+    cubic-bezier(0.34, 1.45, 0.64, 1)
+  );
+  --expressive-motion-fast: var(
+    --md-sys-motion-spatial-fast,
+    cubic-bezier(0.34, 1.56, 0.64, 1)
+  );
+  --expressive-effects: var(
+    --md-sys-motion-effects-default,
+    cubic-bezier(0.2, 0, 0, 1)
+  );
+}
+
+/* Expressive M3 Switch: outline track off, filled primary track on, check inside thumb */
+body.material-you .switch:hover {
+  border-color: transparent;
   background: transparent;
-  box-shadow: none;
-  color: var(--text);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-body .switch-track {
-  position: relative;
-  display: inline-flex;
-  flex: 0 0 52px;
-  width: 52px;
-  height: 32px;
-  box-sizing: border-box;
-  align-items: center;
-  border: 2px solid var(--border);
-  border-radius: var(--control-shape);
-  background: var(--card-hover);
-  transition:
-    background-color 220ms ease,
-    border-color 220ms ease;
-}
-body .switch-thumb {
-  position: absolute;
-  top: 50%;
-  left: 5px;
-  display: grid;
-  width: 16px;
-  height: 16px;
-  box-sizing: border-box;
-  place-items: center;
-  transform: translateY(-50%);
-  border-radius: min(50%, var(--control-shape));
-  background: var(--dim);
-  color: var(--bg);
-  transition:
-    width 260ms var(--control-motion),
-    height 260ms var(--control-motion),
-    left 260ms var(--control-motion),
-    background-color 220ms ease;
-}
-body .switch-thumb .icon-check {
-  width: 14px;
-  height: 14px;
-  background: currentColor;
-  opacity: 0;
-  transform: scale(0.65);
-  transition:
-    opacity 120ms ease,
-    transform 220ms var(--control-motion);
-}
-/* Keep the shared checked-state glyph enabled outside Material You too. */
-body .switch-thumb .icon-check {
-  display: block !important;
-}
-body .switch:has(input:checked) .switch-track {
-  border-color: var(--accent);
-  background: var(--accent);
-}
-body .switch:has(input:checked) .switch-thumb {
-  left: 24px;
-  width: 24px;
-  height: 24px;
-  background: var(--bg);
-}
-body .switch:has(input:checked) .switch-thumb .icon-check {
-  opacity: 1;
-  transform: scale(1);
-}
-body .switch:active .switch-thumb {
-  left: 2px;
-  width: 28px;
-  height: 28px;
-}
-body .switch:has(input:checked):active .switch-thumb {
-  left: 22px;
-}
-body .switch:has(input:focus-visible) .switch-track {
-  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  outline-offset: 3px;
-}
-body .switch:has(input:disabled) {
-  cursor: not-allowed;
-  opacity: 0.48;
-}
-body .switch input[type="checkbox"] {
-  appearance: none !important;
-  -webkit-appearance: none !important;
-  position: absolute !important;
-  top: 50% !important;
-  right: 0 !important;
-  left: auto !important;
-  z-index: 2;
-  transform: translateY(-50%);
-  width: 52px !important;
-  min-width: 52px !important;
-  height: 32px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  opacity: 0 !important;
-  cursor: pointer;
-}
-body .switch input[type="checkbox"]::before,
-body .switch input[type="checkbox"]::after {
-  content: none !important;
-  display: none !important;
-}
-body .engine-item-actions .switch {
-  width: 52px;
-  min-height: 32px;
-  flex: 0 0 52px;
-  gap: 0;
 }
 body.material-you .switch-track {
-  border-color: var(--border);
-  border-radius: var(--control-shape);
-  background: var(--card-hover);
-}
-body.material-you .switch:has(input:checked) .switch-track {
-  border-color: var(--accent);
-  background: var(--accent);
+  border: 2px solid var(--expressive-outline);
+  border-radius: 9999px;
+  background: var(--expressive-track);
+  transition:
+    background-color 200ms var(--expressive-effects),
+    border-color 200ms var(--expressive-effects);
 }
 body.material-you .switch-thumb {
-  border-radius: min(50%, var(--control-shape));
-  background: var(--dim);
+  border-radius: 9999px;
+  background: var(--expressive-outline);
+  color: var(--expressive-primary);
+  transition:
+    width 300ms var(--expressive-motion-fast),
+    height 300ms var(--expressive-motion-fast),
+    left 300ms var(--expressive-motion-fast),
+    background-color 180ms var(--expressive-effects);
+}
+body.material-you .switch-thumb .icon-check {
+  background: var(--expressive-primary);
+  transition:
+    opacity 140ms var(--expressive-effects),
+    transform 260ms var(--expressive-motion-fast);
+}
+body.material-you .switch:has(input:checked) .switch-track {
+  border-color: transparent;
+  background: var(--expressive-primary);
 }
 body.material-you .switch:has(input:checked) .switch-thumb {
-  background: var(--bg);
+  background: var(--expressive-on-primary);
 }
+body.material-you .switch:has(input:focus-visible) .switch-track {
+  outline: 3px solid var(--expressive-primary);
+  outline-offset: 3px;
+}
+
+/* Expressive M3 Slider */
+body.material-you .slider-track-active {
+  background: var(--expressive-primary);
+}
+body.material-you .slider-track-inactive {
+  background-color: var(--expressive-track);
+  background-image: radial-gradient(
+    circle at calc(100% - 8px) 50%,
+    var(--expressive-primary) 2px,
+    transparent 2.5px
+  );
+}
+body.material-you .slider-thumb {
+  background: var(--expressive-primary);
+  transition:
+    width 220ms var(--expressive-motion-fast),
+    box-shadow 160ms var(--expressive-effects);
+}
+body.material-you .slider:has(input:focus-visible) .slider-thumb {
+  outline: 3px solid
+    color-mix(in srgb, var(--expressive-primary) 45%, transparent);
+  outline-offset: 3px;
+}
+
+/* Expressive M3 Radio Button (e.g. default search engine selector) */
+body.material-you input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: 0 0 20px;
+  border: 2px solid var(--expressive-outline);
+  border-radius: 9999px;
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 180ms var(--expressive-effects);
+}
+body.material-you input[type="radio"]::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--expressive-primary);
+  transform: scale(0);
+  transition: transform 260ms var(--expressive-motion-fast);
+}
+body.material-you input[type="radio"]:hover {
+  border-color: var(--expressive-primary);
+}
+body.material-you input[type="radio"]:checked {
+  border-color: var(--expressive-primary);
+}
+body.material-you input[type="radio"]:checked::after {
+  transform: scale(1);
+}
+body.material-you input[type="radio"]:focus-visible {
+  outline: 3px solid var(--expressive-primary);
+  outline-offset: 3px;
+}
+
+/* Expressive Connected Page Navigation */
+body.material-you .page-navigation {
+  gap: 3px;
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--md-sys-color-surface-container-high, var(--card));
+}
+body.material-you .page-navigation a {
+  --segment-inner-radius: 8px;
+  --segment-outer-radius: 24px;
+  min-height: 40px;
+  padding-inline: 16px;
+  color: var(--md-sys-color-on-surface-variant, var(--dim));
+  background: var(--expressive-track);
+  transition:
+    border-radius 380ms var(--expressive-motion),
+    background-color 180ms var(--expressive-effects),
+    color 180ms var(--expressive-effects);
+}
+body.material-you .page-navigation a:hover {
+  color: var(--md-sys-color-on-surface, var(--text));
+  background: color-mix(
+    in srgb,
+    var(--expressive-primary) 12%,
+    var(--expressive-track)
+  );
+}
+body.material-you .page-navigation a[aria-current="page"] {
+  --segment-left: 24px;
+  --segment-right: 24px;
+  color: var(--expressive-on-primary);
+  background: var(--expressive-primary);
+}
+body.material-you .page-navigation a:active {
+  --segment-left: 6px;
+  --segment-right: 6px;
+}
+body.material-you .page-navigation a:focus-visible {
+  outline: 3px solid var(--expressive-primary);
+  outline-offset: 2px;
+}
+
+/* Expressive Filled Fields */
+body.material-you .field {
+  border-radius: 12px 12px 4px 4px;
+  background: var(--expressive-track);
+  box-shadow: inset 0 -1px 0 var(--expressive-outline);
+}
+body.material-you .field > label {
+  color: var(--md-sys-color-on-surface-variant, var(--dim));
+  transition:
+    translate 240ms var(--expressive-motion-fast),
+    font-size 180ms var(--expressive-effects),
+    color 180ms var(--expressive-effects);
+}
+body.material-you .field:focus-within > label {
+  color: var(--expressive-primary);
+}
+body.material-you .field::after {
+  background: var(--expressive-primary);
+  transition: scale 240ms var(--expressive-effects);
+}
+
 @media (prefers-reduced-motion: reduce) {
   body .switch-track,
   body .switch-thumb,
   body .switch-thumb .icon-check,
+  body .slider-thumb,
   body .page-navigation a,
-  body .dashboard-navigation a,
   body .field,
   body .field > label,
-  body .field::after {
+  body .field::after,
+  body.material-you input[type="radio"],
+  body.material-you input[type="radio"]::after {
     transition: none !important;
   }
 }

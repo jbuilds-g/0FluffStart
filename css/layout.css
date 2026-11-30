@@ -120,6 +120,51 @@ h1 {
   border-color: var(--accent);
 }
 
+/* M3 Expressive Dashboard Header & Tonal FAB */
+body.material-you .clock {
+  color: var(--md-sys-color-primary, var(--accent));
+}
+
+body.material-you .clock.clock-style-default {
+  font-weight: var(--font-weight-semibold, 600);
+  letter-spacing: -0.025em;
+}
+
+body.material-you .greeting {
+  color: var(--md-sys-color-on-surface-variant, var(--dim));
+}
+
+body.material-you .floating-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--md-sys-shape-corner-large, 16px);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border: none;
+  box-shadow: var(--md-sys-elevation-level2-shadow);
+  transition:
+    transform 300ms
+      var(--md-sys-motion-spatial-fast, cubic-bezier(0.34, 1.56, 0.64, 1)),
+    border-radius 300ms
+      var(--md-sys-motion-spatial-fast, cubic-bezier(0.34, 1.56, 0.64, 1)),
+    background-color 200ms var(--md-sys-motion-effects-default, ease),
+    color 200ms var(--md-sys-motion-effects-default, ease),
+    box-shadow 200ms var(--md-sys-motion-effects-default, ease);
+}
+
+body.material-you .floating-btn:hover {
+  border-radius: 50%;
+  background: var(--md-sys-color-primary, var(--accent));
+  color: var(--md-sys-color-on-primary, var(--bg));
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: var(--md-sys-elevation-level3-shadow);
+}
+
+body.material-you .floating-btn:active {
+  border-radius: var(--md-sys-shape-corner-medium, 12px);
+  transform: scale(0.94);
+}
+
 /* --- DESKTOP OPTIMIZATIONS (Core Layout) --- */
 @media (min-width: 768px) {
   .container {
@@ -169,10 +214,22 @@ h1 {
     background: var(--bg);
     box-shadow: var(--shadow-md);
   }
+  body.material-you:not(.force-desktop-mode)
+    .floating-settings
+    > #settingsToggleBtn {
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: var(--md-sys-shape-corner-large, 16px);
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    box-shadow: var(--md-sys-elevation-level2-shadow);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .floating-settings,
-  .floating-settings > #settingsToggleBtn {
+  .floating-settings > #settingsToggleBtn,
+  body.material-you .floating-btn {
     transition: none;
   }
 }

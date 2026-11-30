@@ -289,13 +289,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     const colors = palette
       ? [
           palette["--bg"],
-          palette["--card"],
-          palette["--card-hover"],
-          palette["--accent"],
+          palette["--md-sys-color-secondary"] || palette["--card"],
+          palette["--md-sys-color-tertiary"] || palette["--card-hover"],
+          palette["--md-sys-color-primary"] || palette["--accent"],
         ].filter(Boolean)
       : [];
+    const hasCustomBackground =
+      settings.backgroundImage === "indexeddb" ||
+      (typeof settings.backgroundImage === "string" &&
+        /^https?:\/\//i.test(settings.backgroundImage));
     const materialPreview = buildThemePreviewGradient(
-      colors.length && settings.backgroundImage === "indexeddb"
+      colors.length && hasCustomBackground
         ? colors
         : themePreviewColors["material-you"],
     );
