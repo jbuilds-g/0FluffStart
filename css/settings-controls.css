@@ -1010,3 +1010,23 @@ body.material-you #data button.secondary:focus-visible {
     transition: none;
   }
 }
+
+.material-you-styles {
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  color: var(--text);
+}
+.material-you-styles legend {
+  font-weight: 600;
+}
+.material-you-styles label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px 8px 0;
+  cursor: pointer;
+}
+.material-you-styles input {
+  accent-color: var(--accent);
+}

@@ -738,6 +738,12 @@ export async function clearBackground() {
   await updateBackgroundMedia("clear", null);
 }
 
+function applyThemeClass(settings) {
+  document.body.className = settings.theme === "material-you" && settings.materialYouStyle === "natural"
+    ? "material-you-natural"
+    : settings.theme || "dark";
+}
+
 /**
  * Automatically persists settings updates to the store and triggers theme re-renders.
  * @param {Object|null} [updates=null]
@@ -777,7 +783,7 @@ export async function autoSaveSettings(updates = null) {
 
   const newSettings = store.getState().settings;
 
-  document.body.className = newSettings.theme || "dark";
+  applyThemeClass(newSettings);
   document.body.classList.toggle(
     "force-desktop-mode",
     !!newSettings.forceDesktop,
@@ -919,7 +925,7 @@ export async function loadSettings() {
     }
   });
 
-  document.body.className = settings.theme || "dark";
+  applyThemeClass(settings);
   document.body.classList.toggle("force-desktop-mode", !!settings.forceDesktop);
 
   const rawVal = settings.shadowIntensity ?? 100;

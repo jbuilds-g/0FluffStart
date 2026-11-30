@@ -457,7 +457,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   const themeSelect = document.getElementById("themeSelect");
-  const modeToggle = document.getElementById("expressiveModeToggle");
+  const modeToggle = document.getElementById("materialYouToggle");
+  const styles = document.getElementById("materialYouStyles");
   const themeHelp = document.getElementById("themePickerHelp");
   const regularThemeHelp = themeHelp.textContent;
   const themeOptions = Array.from(themeSelect.querySelectorAll(".select-option"));
@@ -466,22 +467,39 @@ document.addEventListener("DOMContentLoaded", async () => {
     return themeOptions.some((option) => option.dataset.value === value) ? value : "dark";
   };
 
+  const materialStyle = (settings) => {
+    if (["natural", "expressive"].includes(settings.materialYouStyle)) return settings.materialYouStyle;
+    return settings.theme === "material-you" ? "expressive" : "natural";
+  };
+
   const syncThemeControls = (settings) => {
-    const expressive = settings.theme === "material-you";
-    modeToggle.checked = expressive;
-    themeHelp.textContent = expressive
-      ? "Turn off Material 3 Expressive below to choose a theme."
+    const enabled = settings.theme === "material-you";
+    modeToggle.checked = enabled;
+    styles.hidden = !enabled;
+    styles.querySelector(`input[value="${materialStyle(settings)}"]`).checked = true;
+    themeHelp.textContent = enabled
+      ? "Turn off Material You below to choose a theme."
       : regularThemeHelp;
     setCustomSelectValue("themeSelect", regularTheme(settings));
     for (const option of themeOptions) {
-      option.setAttribute("aria-disabled", String(expressive));
-      option.tabIndex = expressive ? -1 : 0;
+      option.setAttribute("aria-disabled", String(enabled));
+      option.tabIndex = enabled ? -1 : 0;
     }
   };
 
   modeToggle.addEventListener("change", () => {
-    const previousTheme = regularTheme(store.getState().settings);
-    autoSaveSettings({ previousTheme, theme: modeToggle.checked ? "material-you" : previousTheme });
+    const settings = store.getState().settings;
+    const previousTheme = regularTheme(settings);
+    autoSaveSettings({
+      previousTheme,
+      theme: modeToggle.checked ? "material-you" : previousTheme,
+      materialYouStyle: materialStyle(settings),
+    });
+  });
+  styles.addEventListener("change", (event) => {
+    if (modeToggle.checked && event.target.name === "materialYouStyle") {
+      autoSaveSettings({ materialYouStyle: event.target.value });
+    }
   });
   themeSelect.addEventListener("change", () => {
     if (!modeToggle.checked) autoSaveSettings({ theme: themeSelect.dataset.value });

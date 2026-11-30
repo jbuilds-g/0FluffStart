@@ -89,6 +89,7 @@
       );
       return {
         theme: THEMES.includes(settings?.theme) ? settings.theme : "dark",
+        natural: settings?.materialYouStyle === "natural",
         palette: sanitizePalette(settings?.materialYouPalette),
       };
     } catch (error) {
@@ -99,10 +100,12 @@
   function getStoredThemeState(result, fallbackState) {
     try {
       const settings = parseSettingsObject(result?.["0fluff_settings"]);
+      if (!settings) return fallbackState;
       return {
         theme: THEMES.includes(settings?.theme)
           ? settings.theme
           : fallbackState.theme,
+        natural: settings.materialYouStyle === "natural",
         palette:
           sanitizePalette(settings?.materialYouPalette) || fallbackState.palette,
       };
@@ -111,12 +114,12 @@
     }
   }
 
-  function applyThemeState({ theme, palette }) {
+  function applyThemeState({ theme, natural, palette }) {
     const apply = () => {
       if (!document.body) return;
 
-      document.body.classList.remove(...THEMES);
-      document.body.classList.add(theme);
+      document.body.classList.remove(...THEMES, "material-you-natural");
+      document.body.classList.add(theme === "material-you" && natural ? "material-you-natural" : theme);
 
       if (theme === "material-you" && palette) {
         for (const [key, value] of Object.entries(palette)) {
