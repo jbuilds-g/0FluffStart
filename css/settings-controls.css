@@ -167,8 +167,8 @@
 /* Material You overrides the generic dropdown surface globally.
    Visual pickers must keep their transparent track instead of becoming a
    large rounded background panel. Theme labels also remain visible. */
-body.material-you .settings-page-shell .clock-style-picker .select-dropdown,
-body.material-you
+body:is(.material-you, .material-you-natural) .settings-page-shell .clock-style-picker .select-dropdown,
+body:is(.material-you, .material-you-natural)
   .settings-page-shell
   .clock-style-picker
   .select-dropdown.hidden {
@@ -635,7 +635,7 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   white-space: normal;
 }
 
-.settings-page-shell #searchBarLayoutSelect .settings-searchbar-preview {
+.settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .settings-searchbar-preview {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -651,7 +651,7 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   border: 0;
 }
 
-.settings-page-shell #searchBarLayoutSelect .settings-searchbar-preview > span {
+.settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .settings-searchbar-preview > span {
   position: relative;
   display: flex;
   align-items: center;
@@ -667,14 +667,14 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   border: 1px solid var(--border);
 }
 
-.settings-page-shell #searchBarLayoutSelect .searchbar-mock-engine {
+.settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .searchbar-mock-engine {
   width: 42px;
   border-radius: 8px 0 0 8px;
   font-size: 13px;
   font-weight: 700;
 }
 
-.settings-page-shell #searchBarLayoutSelect .searchbar-mock-input {
+.settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .searchbar-mock-input {
   flex: 1 1 auto;
   width: auto;
   padding: 0 11px;
@@ -683,7 +683,7 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   border-left: 0;
   border-right: 0;
 }
-.settings-page-shell #searchBarLayoutSelect .searchbar-mock-input::before {
+.settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .searchbar-mock-input::before {
   content: "Search";
   display: block;
   color: var(--dim);
@@ -693,19 +693,19 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   opacity: 0.9;
 }
 
-.settings-page-shell #searchBarLayoutSelect .searchbar-mock-submit {
+.settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .searchbar-mock-submit {
   width: 42px;
   border-radius: 0 8px 8px 0;
 }
 
-.settings-page-shell #searchBarLayoutSelect .searchbar-mock-submit .icon-mask {
+.settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .searchbar-mock-submit .icon-mask {
   width: 14px;
   height: 14px;
   color: var(--accent);
 }
 
 .settings-page-shell
-  #searchBarLayoutSelect
+  :is(#searchBarLayoutSelect, #materialYouStyles)
   .settings-searchbar-preview-unified {
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -713,7 +713,7 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
 }
 
 .settings-page-shell
-  #searchBarLayoutSelect
+  :is(#searchBarLayoutSelect, #materialYouStyles)
   .settings-searchbar-preview-unified
   > span {
   background: transparent;
@@ -721,14 +721,14 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
 }
 
 .settings-page-shell
-  #searchBarLayoutSelect
+  :is(#searchBarLayoutSelect, #materialYouStyles)
   .settings-searchbar-preview-unified
   .searchbar-mock-engine {
   border-right: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
 }
 
 .settings-page-shell
-  #searchBarLayoutSelect
+  :is(#searchBarLayoutSelect, #materialYouStyles)
   .settings-searchbar-preview-unified
   .searchbar-mock-submit {
   border-left: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
@@ -736,7 +736,7 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
 
 @media (min-width: 901px) {
   .settings-page-shell
-    #searchBarLayoutSelect
+    :is(#searchBarLayoutSelect, #materialYouStyles)
     .settings-searchbar-preview-unified
     > .searchbar-mock-engine:first-child {
     width: 48px;
@@ -746,7 +746,7 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   }
 
   .settings-page-shell
-    #searchBarLayoutSelect
+    :is(#searchBarLayoutSelect, #materialYouStyles)
     .settings-searchbar-preview-unified
     > .searchbar-mock-input {
     flex: 1 1 auto;
@@ -757,7 +757,7 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   }
 
   .settings-page-shell
-    #searchBarLayoutSelect
+    :is(#searchBarLayoutSelect, #materialYouStyles)
     .settings-searchbar-preview-unified
     > .searchbar-mock-submit:last-child {
     width: 48px;
@@ -768,20 +768,20 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
 }
 
 .settings-page-shell
-  #searchBarLayoutSelect
+  :is(#searchBarLayoutSelect, #materialYouStyles)
   .settings-searchbar-preview-segmented {
   gap: 5px;
 }
 
 .settings-page-shell
-  #searchBarLayoutSelect
+  :is(#searchBarLayoutSelect, #materialYouStyles)
   .settings-searchbar-preview-segmented
   > span {
   border-radius: 7px;
 }
 
 .settings-page-shell
-  #searchBarLayoutSelect
+  :is(#searchBarLayoutSelect, #materialYouStyles)
   .settings-searchbar-preview-segmented
   .searchbar-mock-input {
   flex: 1 1 auto;
@@ -816,7 +816,7 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
     max-height: 72px;
   }
 
-  .settings-page-shell #searchBarLayoutSelect .settings-searchbar-preview {
+  .settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .settings-searchbar-preview {
     height: 28px;
     flex-basis: 28px;
   }
@@ -832,20 +832,20 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   }
 
   .settings-page-shell
-    #searchBarLayoutSelect
+    :is(#searchBarLayoutSelect, #materialYouStyles)
     .settings-searchbar-preview
     > span {
     height: 28px;
   }
 
-  .settings-page-shell #searchBarLayoutSelect .searchbar-mock-engine,
-  .settings-page-shell #searchBarLayoutSelect .searchbar-mock-submit,
+  .settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .searchbar-mock-engine,
+  .settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .searchbar-mock-submit,
   .settings-page-shell
-    #searchBarLayoutSelect
+    :is(#searchBarLayoutSelect, #materialYouStyles)
     .settings-searchbar-preview-segmented
     .searchbar-mock-engine,
   .settings-page-shell
-    #searchBarLayoutSelect
+    :is(#searchBarLayoutSelect, #materialYouStyles)
     .settings-searchbar-preview-segmented
     .searchbar-mock-submit {
     width: 25px;
@@ -1020,13 +1020,48 @@ body.material-you #data button.secondary:focus-visible {
 .material-you-styles legend {
   font-weight: 600;
 }
-.material-you-styles label {
-  display: inline-flex;
-  align-items: center;
+#materialYouStyles {
+  min-width: 0;
+}
+.material-style-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 190px));
+  gap: 8px;
+}
+.material-style-card {
+  position: relative;
+  display: grid;
+  align-content: start;
   gap: 6px;
-  padding: 8px 14px 8px 0;
+  padding: 10px;
+  text-align: center;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: min(var(--radius), 12px);
   cursor: pointer;
 }
-.material-you-styles input {
-  accent-color: var(--accent);
+.material-style-card small {
+  color: var(--dim);
+}
+.material-style-card:has(:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.material-style-card:has(:focus-visible) {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+}
+#materialYouStyles input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.settings-page-shell #materialYouStyles .settings-searchbar-preview {
+  border-radius: 999px;
+}
+.settings-page-shell #materialYouStyles .material-style-card:has([value="expressive"]) .searchbar-mock-submit {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border-radius: 8px 999px 999px 8px;
 }

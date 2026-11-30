@@ -32,11 +32,11 @@
 }
 
 /* MD3 Modal Scrim & Surface Dialog Overrides */
-body.material-you .modal {
+body:is(.material-you, .material-you-natural) .modal {
   background: rgba(0, 0, 0, 0.75);
 }
 
-body.material-you .modal-content {
+body:is(.material-you, .material-you-natural) .modal-content {
   border-radius: var(--md-sys-shape-corner-extra-large, 28px);
   background-color: var(--md-sys-color-surface-container-low);
   border: 1px solid var(--border);
@@ -45,7 +45,7 @@ body.material-you .modal-content {
 }
 
 /* FIX OVERFLOW BLEED: Header overlaps container padding completely */
-body.material-you .modal-header {
+body:is(.material-you, .material-you-natural) .modal-header {
   background-color: var(--md-sys-color-surface-container-low);
   margin-left: -24px;
   margin-right: -24px;
@@ -55,13 +55,13 @@ body.material-you .modal-header {
   border-bottom: 1px solid var(--border);
 }
 
-body.material-you .category-panel {
+body:is(.material-you, .material-you-natural) .category-panel {
   border-radius: var(--md-sys-shape-corner-large, 16px);
   background-color: var(--md-sys-color-surface-container);
   border: 1px solid var(--border);
 }
 
-body.material-you .setting-group {
+body:is(.material-you, .material-you-natural) .setting-group {
   padding: 14px;
   border-radius: var(--md-sys-shape-corner-medium, 12px);
   background-color: var(--md-sys-color-surface-container-high);
@@ -69,83 +69,83 @@ body.material-you .setting-group {
 }
 
 /* Unify Settings Inputs, Floating Controls & Buttons */
-body.material-you .modal-header .icon-btn,
-body.material-you .header-actions .icon-btn,
-body.material-you .settings-modal-scroll-anchor {
+body:is(.material-you, .material-you-natural) .modal-header .icon-btn,
+body:is(.material-you, .material-you-natural) .header-actions .icon-btn,
+body:is(.material-you, .material-you-natural) .settings-modal-scroll-anchor {
   border-radius: 9999px;
   background-color: var(--md-sys-color-surface-container-highest);
   border: 1px solid var(--border);
   color: var(--accent);
 }
 
-body.material-you .modal-header .icon-btn:hover,
-body.material-you .header-actions .icon-btn:hover,
-body.material-you .settings-modal-scroll-anchor:hover {
+body:is(.material-you, .material-you-natural) .modal-header .icon-btn:hover,
+body:is(.material-you, .material-you-natural) .header-actions .icon-btn:hover,
+body:is(.material-you, .material-you-natural) .settings-modal-scroll-anchor:hover {
   background-color: var(--card-hover);
   color: var(--text);
 }
 
-body.material-you .settings-search-input {
+body:is(.material-you, .material-you-natural) .settings-search-input {
   border-radius: 9999px !important;
   background-color: var(--md-sys-color-surface-container-high) !important;
   border: 1px solid var(--border) !important;
   color: var(--text) !important;
 }
 
-body.material-you .settings-search-input:focus {
+body:is(.material-you, .material-you-natural) .settings-search-input:focus {
   background-color: var(--md-sys-color-surface-container-highest) !important;
   border-color: var(--accent) !important;
 }
 
-body.material-you .secondary,
-body.material-you .save-btn,
-body.material-you .add-link-btn,
-body.material-you .danger-btn {
+body:is(.material-you, .material-you-natural) .secondary,
+body:is(.material-you, .material-you-natural) .save-btn,
+body:is(.material-you, .material-you-natural) .add-link-btn,
+body:is(.material-you, .material-you-natural) .danger-btn {
   border-radius: 9999px;
   background-color: var(--md-sys-color-surface-container-highest);
   border: 1px solid var(--border);
   color: var(--text);
 }
 
-body.material-you .secondary:hover,
-body.material-you .add-link-btn:hover {
+body:is(.material-you, .material-you-natural) .secondary:hover,
+body:is(.material-you, .material-you-natural) .add-link-btn:hover {
   background-color: var(--card-hover);
   border-color: var(--accent);
   color: var(--accent);
 }
 
-body.material-you .save-btn {
+body:is(.material-you, .material-you-natural) .save-btn {
   background-color: var(--accent);
   color: var(--bg);
   border: none;
 }
 
-body.material-you .danger-btn {
+body:is(.material-you, .material-you-natural) .danger-btn {
   background-color: transparent;
   border: 1px solid var(--delete);
   color: var(--delete);
 }
 
-body.material-you .danger-btn:hover {
+body:is(.material-you, .material-you-natural) .danger-btn:hover {
   background-color: color-mix(in srgb, var(--delete) 15%, transparent);
 }
 
 /* MD3 Settings Dropdown Overlay Alignment */
-body.material-you .select-dropdown,
-body.material-you select {
+body:is(.material-you, .material-you-natural) .select-dropdown,
+body:is(.material-you, .material-you-natural) select {
   background-color: var(--md-sys-color-surface-container-highest) !important;
   border-radius: var(--md-sys-shape-corner-extra-large, 28px) !important;
   border: 1px solid var(--border) !important;
   box-shadow: var(--md-sys-elevation-level3-shadow);
 }
 
-body.material-you .select-option:hover,
-body.material-you .select-option.selected {
+body:is(.material-you, .material-you-natural) .select-option:hover,
+body:is(.material-you, .material-you-natural) .select-option.selected {
   background-color: var(--interactive-bg-alpha) !important;
   color: var(--accent) !important;
 }
 
-body.material-you select option {
+body:is(.material-you, .material-you-natural) select option {
   background-color: var(--md-sys-color-surface-container-highest);
   color: var(--text);
 }

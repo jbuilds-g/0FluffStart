@@ -171,7 +171,7 @@ body.material-you-natural {
   --control-motion: ease-out;
 }
 
-body.material-you {
+body:is(.material-you, .material-you-natural) {
   /* 
    * CRITICAL FIX: Do not hardcode --bg, --card, or --accent here.
    * We rely on the JS-injected dynamic wallpaper colors and derive fallback surfaces from them.

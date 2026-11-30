@@ -635,3 +635,48 @@ body.material-you .field::after {
     transition: none !important;
   }
 }
+
+/* Original Material You field, navigation and switch surfaces. */
+body.material-you-natural .field {
+  border-radius: 4px 4px 0 0;
+  box-shadow: inset 0 -1px 0 var(--dim);
+}
+body.material-you-natural .field::after {
+  inset: auto 0 0;
+}
+body.material-you-natural .page-navigation {
+  gap: 2px;
+}
+body.material-you-natural .page-navigation a {
+  --segment-inner-radius: min(var(--radius, 12px), 8px);
+  --segment-outer-radius: min(var(--radius, 12px), 24px);
+  min-height: 40px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: var(--segment-left, var(--segment-inner-radius))
+    var(--segment-right, var(--segment-inner-radius))
+    var(--segment-right, var(--segment-inner-radius))
+    var(--segment-left, var(--segment-inner-radius));
+  color: var(--dim);
+  background: var(--card-hover);
+}
+body.material-you-natural .page-navigation a[aria-current="page"] {
+  color: var(--bg);
+  background: var(--accent);
+}
+body.material-you-natural .switch-track {
+  border-color: var(--border);
+  border-radius: var(--control-shape);
+  background: var(--card-hover);
+}
+body.material-you-natural .switch:has(input:checked) .switch-track {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+body.material-you-natural .switch-thumb {
+  border-radius: min(50%, var(--control-shape));
+  background: var(--dim);
+}
+body.material-you-natural .switch:has(input:checked) .switch-thumb {
+  background: var(--bg);
+}

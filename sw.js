@@ -1,4 +1,4 @@
-const CACHE_NAME = "0fluffstart-cache-v2.0.45";
+const CACHE_NAME = "0fluffstart-cache-v2.0.46";
 
 const CORE_APP_SHELL = [
   "./",
