@@ -312,6 +312,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     picker.setAttribute("role", "radiogroup");
     picker.setAttribute(
       "aria-label",
+      picker.dataset.label ||
       picker.closest(".setting-row")?.querySelector("h3")?.textContent.trim() ||
         "Settings option",
     );
@@ -323,7 +324,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     dropdown?.classList.remove("hidden");
     dropdown?.removeAttribute("role");
 
-    if (dropdown && ["themeSelect", "clockStyleSelect"].includes(selectId)) {
+    if (dropdown && ["themeSelect", "clockStyleSelect", "suggestProviderSelect"].includes(selectId)) {
       picker.classList.add("scrollable-picker");
       const makeArrow = (side, direction) => {
         const button = document.createElement("button");

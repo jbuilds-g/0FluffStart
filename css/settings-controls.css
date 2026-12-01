@@ -959,26 +959,26 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
 .picker-arrow-left { left: 0; }
 .picker-arrow-left::after { transform: rotate(-135deg); }
 
-body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect) .select-dropdown {
+body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect, #suggestProviderSelect) .select-dropdown {
   gap: 2px;
 }
-body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect) .select-option {
+body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect, #suggestProviderSelect) .select-option {
   background: var(--md-sys-color-surface-container-high);
   color: var(--text);
   border-color: transparent;
   border-radius: 4px;
   transition: border-radius 220ms var(--md-sys-motion-spatial-fast);
 }
-body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect) .select-option:first-child {
+body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect, #suggestProviderSelect) .select-option:first-child {
   border-start-start-radius: 24px;
   border-end-start-radius: 24px;
 }
-body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect) .select-option:last-child {
+body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect, #suggestProviderSelect) .select-option:last-child {
   border-start-end-radius: 24px;
   border-end-end-radius: 24px;
 }
 /* The global Material dropdown sets hover and selected colors with !important. */
-body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect) .select-option:is(.selected, :hover:not([aria-disabled="true"]), :focus-visible) {
+body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect, #suggestProviderSelect) .select-option:is(.selected, :hover:not([aria-disabled="true"]), :focus-visible) {
   background-color: var(--md-sys-color-secondary-container) !important;
   color: var(--md-sys-color-on-secondary-container) !important;
   border-radius: 20px;
@@ -1005,7 +1005,7 @@ body.material-you #data button.secondary:focus-visible {
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
-  body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect) .select-option,
+  body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect, #suggestProviderSelect) .select-option,
   body.material-you #data button.secondary {
     transition: none;
   }
