@@ -418,8 +418,9 @@ body.material-you .link-edit-overlay {
     gap: 15px;
 
     width: 100%;
+    max-height: none;
     margin: 0;
-    padding: 12px var(--mobile-spacing-x);
+    padding: 48px var(--mobile-spacing-x);
     box-sizing: border-box;
     scroll-padding-inline: var(--mobile-spacing-x);
     scroll-snap-type: x proximity;
@@ -431,7 +432,7 @@ body.material-you .link-edit-overlay {
     display: block;
     position: relative;
     width: 100vw;
-    margin: auto 0 90px calc(-1 * var(--mobile-spacing-x));
+    margin: auto 0 54px calc(-1 * var(--mobile-spacing-x));
   }
   .link-grid.fade-left { --left-edge: transparent; }
   .link-grid.fade-right { --right-edge: transparent; }
@@ -461,6 +462,11 @@ body.material-you .link-edit-overlay {
       border-radius 0.2s ease,
       transform 0.16s ease,
       box-shadow 0.16s ease;
+  }
+  body:not(.force-desktop-mode) button.link-row-arrow:not([hidden])::before {
+    content: "";
+    position: absolute;
+    inset: -12px;
   }
   body:not(.force-desktop-mode) button.link-row-arrow:hover {
     background: var(--card-hover);

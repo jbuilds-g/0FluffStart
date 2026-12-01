@@ -992,8 +992,36 @@ function bindStaticEvents() {
     new MutationObserver(updateEdges).observe(grid, { childList: true });
     updateEdges();
 
+    const mobileGridMedia = window.matchMedia(
+      "(max-width: 850px) and (pointer: coarse)",
+    );
+    const findNearestLinkItem = (clientX, clientY, maxDistance = 28) => {
+      let closestItem = null;
+      let closestDistance = maxDistance;
+      for (const candidate of grid.querySelectorAll(".link-item")) {
+        const rect = candidate.getBoundingClientRect();
+        const dx = Math.max(rect.left - clientX, 0, clientX - rect.right);
+        const dy = Math.max(rect.top - clientY, 0, clientY - rect.bottom);
+        const distance = Math.hypot(dx, dy);
+        if (distance <= closestDistance) {
+          closestDistance = distance;
+          closestItem = candidate;
+        }
+      }
+      return closestItem;
+    };
+
     grid.addEventListener("click", (e) => {
-      const item = e.target.closest(".link-item");
+      let item = e.target.closest(".link-item");
+      if (
+        !item &&
+        e.target === grid &&
+        !document.body.classList.contains("force-desktop-mode") &&
+        mobileGridMedia.matches &&
+        (e.clientX !== 0 || e.clientY !== 0)
+      ) {
+        item = findNearestLinkItem(e.clientX, e.clientY);
+      }
       if (!item) return;
       const id = item.dataset.id;
       const links = store.getState().links || [];
