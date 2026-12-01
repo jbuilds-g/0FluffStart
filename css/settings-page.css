@@ -1555,7 +1555,8 @@ body.material-you .settings-group > .setting-row {
   --row-bottom: 4px;
   padding: clamp(12px, 2vw, 20px);
   border: 0;
-  border-radius: var(--row-top) var(--row-top) var(--row-bottom) var(--row-bottom);
+  border-radius: var(--row-top) var(--row-top) var(--row-bottom)
+    var(--row-bottom);
   background: var(--md-sys-color-surface-container);
 }
 body.material-you .settings-group > .setting-row:first-child {
@@ -1565,7 +1566,9 @@ body.material-you .settings-group > .setting-row:last-child {
   --row-bottom: 24px;
 }
 @media (max-width: 850px) and (pointer: coarse) {
-  body.material-you .settings-group > :nth-last-child(1 of .setting-row:not(.desktop-only-setting)) {
+  body.material-you
+    .settings-group
+    > :nth-last-child(1 of .setting-row:not(.desktop-only-setting)) {
     --row-bottom: 24px;
   }
 }
@@ -1573,7 +1576,8 @@ body.material-you .settings-group > .setting-row:last-child {
 body.material-you .settings-section-nav :is(a, .settings-search-nav) {
   border: 0;
   border-radius: 999px;
-  transition: transform 200ms var(--md-sys-motion-spatial-fast),
+  transition:
+    transform 200ms var(--md-sys-motion-spatial-fast),
     background-color 160ms var(--md-sys-motion-effects-default);
 }
 body.material-you .settings-section-nav a.active {
@@ -1603,13 +1607,16 @@ body.material-you .settings-search-result:last-child {
   border-end-start-radius: 16px;
   border-end-end-radius: 16px;
 }
-body.material-you .settings-search-result:is(:hover, :focus-visible, .is-active) {
+body.material-you
+  .settings-search-result:is(:hover, :focus-visible, .is-active) {
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
   border-color: currentColor;
   border-radius: 16px;
 }
-body.material-you .settings-search-result:is(:hover, :focus-visible, .is-active) :is(span, small) {
+body.material-you
+  .settings-search-result:is(:hover, :focus-visible, .is-active)
+  :is(span, small) {
   color: inherit;
 }
 @media (prefers-reduced-motion: no-preference) {

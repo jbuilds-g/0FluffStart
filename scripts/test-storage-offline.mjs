@@ -121,7 +121,7 @@ function request(url) {
   });
   return handled;
 }
-assert.equal(await request(scope + "css/settings-controls.css?v=10"), "cached");
+assert.equal(await request(scope + "css/settings-controls.css"), "cached");
 assert.equal(request("https://proxy.example/?q=private"), undefined);
 assert.equal(request(scope + "suggest?q=private"), undefined);
 console.log(

@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Settings — 0FluffStart</title>
-    <link rel="stylesheet" href="css/core.css?v=4" />
-    <link rel="stylesheet" href="css/settings-page.css?v=26" />
-    <link rel="stylesheet" href="css/page-navigation.css?v=4" />
+    <link rel="stylesheet" href="css/core.css" />
+    <link rel="stylesheet" href="css/settings-page.css" />
+    <link rel="stylesheet" href="css/page-navigation.css" />
     <script src="js/theme-init.js"></script>
   </head>
   <body class="dark">
@@ -121,10 +121,18 @@
                       style="width: 14px; height: 14px"
                       aria-hidden="true"
                     ></span>
-                    <span id="themePickerHelp">Controls the dashboard's color palette, surfaces, borders, and overall visual style.</span>
+                    <span id="themePickerHelp"
+                      >Controls the dashboard's color palette, surfaces,
+                      borders, and overall visual style.</span
+                    >
                   </div>
                 </div>
-                <div class="custom-select" id="themeSelect" data-value="dark" aria-describedby="themePickerHelp">
+                <div
+                  class="custom-select"
+                  id="themeSelect"
+                  data-value="dark"
+                  aria-describedby="themePickerHelp"
+                >
                   <div class="select-trigger">
                     <span class="selected-text">OLED Dark</span
                     ><span class="select-arrow"
@@ -187,35 +195,65 @@
                 <div class="setting-option">
                   <label class="radio-option switch">
                     <span class="switch-track" aria-hidden="true">
-                      <span class="switch-thumb"><span class="icon-mask icon-check"></span></span>
+                      <span class="switch-thumb"
+                        ><span class="icon-mask icon-check"></span
+                      ></span>
                     </span>
-                    <input type="checkbox" role="switch" id="materialYouToggle" aria-describedby="materialYouHelp" />
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      id="materialYouToggle"
+                      aria-describedby="materialYouHelp"
+                    />
                     Enable Material You
                   </label>
                   <div class="setting-option-help" id="materialYouHelp">
                     <span class="icon-mask icon-help" aria-hidden="true"></span>
-                    Uses colors from the background you set in 0FluffStart to color your dashboard.
+                    Uses colors from the background you set in 0FluffStart to
+                    color your dashboard.
                   </div>
                 </div>
-                <fieldset class="material-you-styles" id="materialYouStyles" hidden>
+                <fieldset
+                  class="material-you-styles"
+                  id="materialYouStyles"
+                  hidden
+                >
                   <legend>Material You style</legend>
                   <div class="material-style-options">
                     <label class="material-style-card">
-                      <input type="radio" name="materialYouStyle" value="natural" />
-                      <span class="settings-searchbar-preview settings-searchbar-preview-unified" aria-hidden="true">
+                      <input
+                        type="radio"
+                        name="materialYouStyle"
+                        value="natural"
+                      />
+                      <span
+                        class="settings-searchbar-preview settings-searchbar-preview-unified"
+                        aria-hidden="true"
+                      >
                         <span class="searchbar-mock-engine">G</span>
                         <span class="searchbar-mock-input"></span>
-                        <span class="searchbar-mock-submit"><span class="icon-mask icon-search"></span></span>
+                        <span class="searchbar-mock-submit"
+                          ><span class="icon-mask icon-search"></span
+                        ></span>
                       </span>
                       <strong>Natural</strong>
                       <small>Classic shapes and subtle motion</small>
                     </label>
                     <label class="material-style-card">
-                      <input type="radio" name="materialYouStyle" value="expressive" />
-                      <span class="settings-searchbar-preview settings-searchbar-preview-unified" aria-hidden="true">
+                      <input
+                        type="radio"
+                        name="materialYouStyle"
+                        value="expressive"
+                      />
+                      <span
+                        class="settings-searchbar-preview settings-searchbar-preview-unified"
+                        aria-hidden="true"
+                      >
                         <span class="searchbar-mock-engine">G</span>
                         <span class="searchbar-mock-input"></span>
-                        <span class="searchbar-mock-submit"><span class="icon-mask icon-search"></span></span>
+                        <span class="searchbar-mock-submit"
+                          ><span class="icon-mask icon-search"></span
+                        ></span>
                       </span>
                       <strong>Expressive</strong>
                       <small>Bolder shapes and springier motion</small>
@@ -1364,6 +1402,6 @@
       </div>
     </div>
 
-    <script type="module" src="js/settings-page.js?v=8"></script>
+    <script type="module" src="js/settings-page.js"></script>
   </body>
 </html>

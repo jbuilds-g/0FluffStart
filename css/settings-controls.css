@@ -167,7 +167,10 @@
 /* Material You overrides the generic dropdown surface globally.
    Visual pickers must keep their transparent track instead of becoming a
    large rounded background panel. Theme labels also remain visible. */
-body:is(.material-you, .material-you-natural) .settings-page-shell .clock-style-picker .select-dropdown,
+body:is(.material-you, .material-you-natural)
+  .settings-page-shell
+  .clock-style-picker
+  .select-dropdown,
 body:is(.material-you, .material-you-natural)
   .settings-page-shell
   .clock-style-picker
@@ -535,14 +538,22 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   .settings-page-shell .restore-point-action > button {
     min-width: 0;
   }
-  html.settings-page.settings-desktop-context .setting-row-control,
-  html.settings-page.settings-desktop-context .setting-row-input {
+  html.settings-page.settings-desktop-context
+    .setting-row-control:not(:has(.setting-slider-row)) {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 18px;
   }
   html.settings-page.settings-desktop-context .setting-copy {
     min-width: 0;
   }
+}
+
+html.settings-page .settings-page-shell .setting-slider-row {
+  width: 100%;
+  min-width: 0;
+}
+html.settings-page .settings-page-shell .setting-slider-row > .slider {
+  min-width: 120px;
 }
 
 /* Visual pickers with explanatory copy use the same stacked setting pattern. */
@@ -635,7 +646,9 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   white-space: normal;
 }
 
-.settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .settings-searchbar-preview {
+.settings-page-shell
+  :is(#searchBarLayoutSelect, #materialYouStyles)
+  .settings-searchbar-preview {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -651,7 +664,10 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   border: 0;
 }
 
-.settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .settings-searchbar-preview > span {
+.settings-page-shell
+  :is(#searchBarLayoutSelect, #materialYouStyles)
+  .settings-searchbar-preview
+  > span {
   position: relative;
   display: flex;
   align-items: center;
@@ -667,14 +683,18 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   border: 1px solid var(--border);
 }
 
-.settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .searchbar-mock-engine {
+.settings-page-shell
+  :is(#searchBarLayoutSelect, #materialYouStyles)
+  .searchbar-mock-engine {
   width: 42px;
   border-radius: 8px 0 0 8px;
   font-size: 13px;
   font-weight: 700;
 }
 
-.settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .searchbar-mock-input {
+.settings-page-shell
+  :is(#searchBarLayoutSelect, #materialYouStyles)
+  .searchbar-mock-input {
   flex: 1 1 auto;
   width: auto;
   padding: 0 11px;
@@ -683,7 +703,9 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   border-left: 0;
   border-right: 0;
 }
-.settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .searchbar-mock-input::before {
+.settings-page-shell
+  :is(#searchBarLayoutSelect, #materialYouStyles)
+  .searchbar-mock-input::before {
   content: "Search";
   display: block;
   color: var(--dim);
@@ -693,12 +715,17 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
   opacity: 0.9;
 }
 
-.settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .searchbar-mock-submit {
+.settings-page-shell
+  :is(#searchBarLayoutSelect, #materialYouStyles)
+  .searchbar-mock-submit {
   width: 42px;
   border-radius: 0 8px 8px 0;
 }
 
-.settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .searchbar-mock-submit .icon-mask {
+.settings-page-shell
+  :is(#searchBarLayoutSelect, #materialYouStyles)
+  .searchbar-mock-submit
+  .icon-mask {
   width: 14px;
   height: 14px;
   color: var(--accent);
@@ -816,7 +843,9 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
     max-height: 72px;
   }
 
-  .settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .settings-searchbar-preview {
+  .settings-page-shell
+    :is(#searchBarLayoutSelect, #materialYouStyles)
+    .settings-searchbar-preview {
     height: 28px;
     flex-basis: 28px;
   }
@@ -838,8 +867,12 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
     height: 28px;
   }
 
-  .settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .searchbar-mock-engine,
-  .settings-page-shell :is(#searchBarLayoutSelect, #materialYouStyles) .searchbar-mock-submit,
+  .settings-page-shell
+    :is(#searchBarLayoutSelect, #materialYouStyles)
+    .searchbar-mock-engine,
+  .settings-page-shell
+    :is(#searchBarLayoutSelect, #materialYouStyles)
+    .searchbar-mock-submit,
   .settings-page-shell
     :is(#searchBarLayoutSelect, #materialYouStyles)
     .settings-searchbar-preview-segmented
@@ -918,78 +951,168 @@ html.settings-page.settings-desktop-context .mobile-only-setting {
 .scrollable-picker {
   position: relative;
 }
-.settings-page-shell .scrollable-picker .picker-arrow {
+.settings-page-shell .scrollable-picker .picker-arrow,
+html.settings-page
+  :is(.settings-page-shell, .settings-search)
+  .vertical-scroll-arrow {
   display: none;
 }
 .scrollable-picker .select-dropdown {
   --left-edge: black;
   --right-edge: black;
-  mask-image: linear-gradient(to right, var(--left-edge), black 42px,
-    black calc(100% - 42px), var(--right-edge));
+  mask-image: linear-gradient(
+    to right,
+    var(--left-edge),
+    black 42px,
+    black calc(100% - 42px),
+    var(--right-edge)
+  );
 }
-.scrollable-picker .select-dropdown.fade-left { --left-edge: transparent; }
-.scrollable-picker .select-dropdown.fade-right { --right-edge: transparent; }
+.scrollable-picker .select-dropdown.fade-left {
+  --left-edge: transparent;
+}
+.scrollable-picker .select-dropdown.fade-right {
+  --right-edge: transparent;
+}
 
-.settings-page-shell .scrollable-picker .picker-arrow:not([hidden]) {
+.settings-page-shell .scrollable-picker button.picker-arrow:not([hidden]) {
   display: grid;
   place-items: center;
   position: absolute;
-  top: calc(50% - 22px);
+  top: calc(50% - 4px);
+  transform: translateY(-50%);
   z-index: 2;
-  width: 44px;
-  min-width: 0;
-  height: 44px;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
   padding: 0;
   margin: 0;
-  border: 0;
-  border-radius: 50%;
+  border: 1px solid var(--border);
+  border-radius: min(var(--radius, 12px), 19px);
   background: var(--card);
   color: var(--text);
   box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    border-radius 0.2s ease,
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
 }
-.picker-arrow::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-top: 2px solid currentColor;
-  border-right: 2px solid currentColor;
-  transform: rotate(45deg);
+.settings-page-shell .scrollable-picker button.picker-arrow:hover {
+  background: var(--card-hover);
+  border-color: var(--accent);
+  color: var(--accent);
 }
-.picker-arrow-right { right: 0; }
-.picker-arrow-left { left: 0; }
-.picker-arrow-left::after { transform: rotate(-135deg); }
+.settings-page-shell .scrollable-picker button.picker-arrow:active {
+  transform: translateY(calc(-50% + 1px));
+}
+.settings-page-shell .scrollable-picker button.picker-arrow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.settings-page-shell
+  .scrollable-picker
+  .picker-arrow
+  :is(.picker-arrow-icon, .icon-chevron) {
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  display: block;
+  flex: 0 0 auto;
+  pointer-events: none;
+  color: inherit;
+}
+.settings-page-shell .scrollable-picker .picker-arrow-right {
+  right: 4px;
+}
+.settings-page-shell .scrollable-picker .picker-arrow-left {
+  left: 4px;
+}
+.settings-page-shell
+  .scrollable-picker
+  .picker-arrow-left
+  :is(.picker-arrow-icon, .icon-chevron) {
+  transform: rotate(180deg);
+}
 
-body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect, #suggestProviderSelect) .select-dropdown {
+body.material-you
+  :is(
+    #themeSelect,
+    #clockStyleSelect,
+    #searchBarLayoutSelect,
+    #suggestProviderSelect
+  )
+  .select-dropdown {
   gap: 2px;
 }
-body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect, #suggestProviderSelect) .select-option {
+body.material-you
+  :is(
+    #themeSelect,
+    #clockStyleSelect,
+    #searchBarLayoutSelect,
+    #suggestProviderSelect
+  )
+  .select-option {
   background: var(--md-sys-color-surface-container-high);
   color: var(--text);
   border-color: transparent;
   border-radius: 4px;
   transition: border-radius 220ms var(--md-sys-motion-spatial-fast);
 }
-body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect, #suggestProviderSelect) .select-option:first-child {
+body.material-you
+  :is(
+    #themeSelect,
+    #clockStyleSelect,
+    #searchBarLayoutSelect,
+    #suggestProviderSelect
+  )
+  .select-option:first-child {
   border-start-start-radius: 24px;
   border-end-start-radius: 24px;
 }
-body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect, #suggestProviderSelect) .select-option:last-child {
+body.material-you
+  :is(
+    #themeSelect,
+    #clockStyleSelect,
+    #searchBarLayoutSelect,
+    #suggestProviderSelect
+  )
+  .select-option:last-child {
   border-start-end-radius: 24px;
   border-end-end-radius: 24px;
 }
 /* The global Material dropdown sets hover and selected colors with !important. */
-body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect, #suggestProviderSelect) .select-option:is(.selected, :hover:not([aria-disabled="true"]), :focus-visible) {
+body.material-you
+  :is(
+    #themeSelect,
+    #clockStyleSelect,
+    #searchBarLayoutSelect,
+    #suggestProviderSelect
+  )
+  .select-option:is(
+    .selected,
+    :hover:not([aria-disabled="true"]),
+    :focus-visible
+  ) {
   background-color: var(--md-sys-color-secondary-container) !important;
   color: var(--md-sys-color-on-secondary-container) !important;
   border-radius: 20px;
 }
-body.material-you #themeSelect .select-option[aria-disabled="true"]:hover:not(.selected) {
+body.material-you
+  #themeSelect
+  .select-option[aria-disabled="true"]:hover:not(.selected) {
   background-color: var(--md-sys-color-surface-container-high) !important;
   color: var(--text) !important;
 }
 body.material-you #data button.secondary {
   border-radius: 24px;
-  transition: border-radius 220ms var(--md-sys-motion-spatial-fast),
+  transition:
+    border-radius 220ms var(--md-sys-motion-spatial-fast),
     background-color 160ms var(--md-sys-motion-effects-default);
 }
 body.material-you #data button.secondary:not(.danger-btn) {
@@ -997,7 +1120,9 @@ body.material-you #data button.secondary:not(.danger-btn) {
   color: var(--md-sys-color-on-secondary-container);
   border-color: transparent;
 }
-body.material-you #data button.secondary:enabled:is(:hover, :focus-visible, :active) {
+body.material-you
+  #data
+  button.secondary:enabled:is(:hover, :focus-visible, :active) {
   border-radius: 12px;
 }
 body.material-you #data button.secondary:focus-visible {
@@ -1005,7 +1130,14 @@ body.material-you #data button.secondary:focus-visible {
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
-  body.material-you :is(#themeSelect, #clockStyleSelect, #searchBarLayoutSelect, #suggestProviderSelect) .select-option,
+  body.material-you
+    :is(
+      #themeSelect,
+      #clockStyleSelect,
+      #searchBarLayoutSelect,
+      #suggestProviderSelect
+    )
+    .select-option,
   body.material-you #data button.secondary {
     transition: none;
   }
@@ -1060,7 +1192,10 @@ body.material-you #data button.secondary:focus-visible {
 .settings-page-shell #materialYouStyles .settings-searchbar-preview {
   border-radius: 999px;
 }
-.settings-page-shell #materialYouStyles .material-style-card:has([value="expressive"]) .searchbar-mock-submit {
+.settings-page-shell
+  #materialYouStyles
+  .material-style-card:has([value="expressive"])
+  .searchbar-mock-submit {
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
   border-radius: 8px 999px 999px 8px;
@@ -1071,38 +1206,245 @@ body.material-you #data button.secondary:focus-visible {
   min-width: 0;
 }
 .vertical-scroll-frame > :is(.fade-top, .fade-bottom) {
-  mask-image: linear-gradient(to bottom, var(--top-edge, black), black 40px,
-    black calc(100% - 40px), var(--bottom-edge, black));
+  mask-image: linear-gradient(
+    to bottom,
+    var(--top-edge, black),
+    black 40px,
+    black calc(100% - 40px),
+    var(--bottom-edge, black)
+  );
 }
-.vertical-scroll-frame > .fade-top { --top-edge: transparent; }
-.vertical-scroll-frame > .fade-bottom { --bottom-edge: transparent; }
+.vertical-scroll-frame > .fade-top {
+  --top-edge: transparent;
+}
+.vertical-scroll-frame > .fade-bottom {
+  --bottom-edge: transparent;
+}
 
-.vertical-scroll-arrow:not([hidden]) {
+html.settings-page
+  :is(.settings-page-shell, .settings-search)
+  button.vertical-scroll-arrow:not([hidden]) {
   position: absolute;
   left: 50%;
-  translate: -50% 0;
+  transform: translateX(-50%);
   z-index: 2;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
   padding: 0;
+  margin: 0;
   border: 1px solid var(--border);
-  border-radius: 50%;
+  border-radius: min(var(--radius, 12px), 19px);
   background: var(--card);
   color: var(--text);
   box-shadow: var(--shadow-sm);
   cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    border-radius 0.2s ease,
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
 }
-.vertical-scroll-arrow::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-top: 2px solid currentColor;
-  border-right: 2px solid currentColor;
+html.settings-page
+  :is(.settings-page-shell, .settings-search)
+  button.vertical-scroll-arrow:hover {
+  background: var(--card-hover);
+  border-color: var(--accent);
+  color: var(--accent);
 }
-.vertical-scroll-arrow.scroll-up { top: 0; }
-.vertical-scroll-arrow.scroll-down { bottom: 0; }
-.vertical-scroll-arrow.scroll-up::after { rotate: -45deg; }
-.vertical-scroll-arrow.scroll-down::after { rotate: 135deg; }
-.vertical-scroll-arrow:focus-visible { outline: 2px solid var(--accent); }
+html.settings-page
+  :is(.settings-page-shell, .settings-search)
+  button.vertical-scroll-arrow:active {
+  transform: translateX(-50%) translateY(1px);
+}
+html.settings-page
+  :is(.settings-page-shell, .settings-search)
+  .vertical-scroll-arrow
+  :is(.picker-arrow-icon, .icon-chevron) {
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  display: block;
+  flex: 0 0 auto;
+  pointer-events: none;
+  color: inherit;
+}
+html.settings-page
+  :is(.settings-page-shell, .settings-search)
+  .vertical-scroll-arrow.scroll-up {
+  top: 6px;
+}
+html.settings-page
+  :is(.settings-page-shell, .settings-search)
+  .vertical-scroll-arrow.scroll-down {
+  bottom: 6px;
+}
+html.settings-page
+  :is(.settings-page-shell, .settings-search)
+  .vertical-scroll-arrow.scroll-up
+  :is(.picker-arrow-icon, .icon-chevron) {
+  transform: rotate(-90deg);
+}
+html.settings-page
+  :is(.settings-page-shell, .settings-search)
+  .vertical-scroll-arrow.scroll-down
+  :is(.picker-arrow-icon, .icon-chevron) {
+  transform: rotate(90deg);
+}
+html.settings-page
+  :is(.settings-page-shell, .settings-search)
+  button.vertical-scroll-arrow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Theme-specific outer chevron button refinements */
+body.night-glow
+  .settings-page-shell
+  .scrollable-picker
+  button.picker-arrow:not([hidden]),
+html.settings-page
+  body.night-glow
+  :is(.settings-page-shell, .settings-search)
+  button.vertical-scroll-arrow:not([hidden]) {
+  background: var(--bg);
+  border-color: var(--border);
+  color: var(--fg, var(--text));
+  box-shadow: 0 0 15px var(--shadow-color);
+}
+body.night-glow
+  .settings-page-shell
+  .scrollable-picker
+  button.picker-arrow:hover,
+html.settings-page
+  body.night-glow
+  :is(.settings-page-shell, .settings-search)
+  button.vertical-scroll-arrow:hover {
+  background: var(--card-hover);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+body.material-you-natural
+  .settings-page-shell
+  .scrollable-picker
+  button.picker-arrow:not([hidden]),
+html.settings-page
+  body.material-you-natural
+  :is(.settings-page-shell, .settings-search)
+  button.vertical-scroll-arrow:not([hidden]) {
+  background: var(--md-sys-color-surface-container-highest, var(--card));
+  border-color: var(--border);
+  border-radius: 9999px;
+  color: var(--accent);
+}
+body.material-you-natural
+  .settings-page-shell
+  .scrollable-picker
+  button.picker-arrow:hover,
+html.settings-page
+  body.material-you-natural
+  :is(.settings-page-shell, .settings-search)
+  button.vertical-scroll-arrow:hover {
+  background: var(--card-hover);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+body.material-you
+  .settings-page-shell
+  .scrollable-picker
+  button.picker-arrow:not([hidden]),
+html.settings-page
+  body.material-you
+  :is(.settings-page-shell, .settings-search)
+  button.vertical-scroll-arrow:not([hidden]) {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  border-color: transparent;
+  border-radius: 19px;
+  box-shadow: var(--md-sys-elevation-level2-shadow);
+  transition:
+    border-radius 280ms
+      var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1)),
+    transform 320ms
+      var(--md-sys-motion-spatial-default, cubic-bezier(0.34, 1.45, 0.64, 1)),
+    background-color 220ms
+      var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1)),
+    color 220ms var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1)),
+    box-shadow 220ms
+      var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1));
+}
+body.material-you
+  .settings-page-shell
+  .scrollable-picker
+  button.picker-arrow:hover,
+html.settings-page
+  body.material-you
+  :is(.settings-page-shell, .settings-search)
+  button.vertical-scroll-arrow:hover {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-color: transparent;
+  border-radius: 13px;
+  box-shadow: var(--md-sys-elevation-level3-shadow);
+}
+body.material-you
+  .settings-page-shell
+  .scrollable-picker
+  button.picker-arrow:hover {
+  transform: translateY(-50%) scale(1.06);
+}
+html.settings-page
+  body.material-you
+  :is(.settings-page-shell, .settings-search)
+  button.vertical-scroll-arrow:hover {
+  transform: translateX(-50%) scale(1.06);
+}
+body.material-you
+  .settings-page-shell
+  .scrollable-picker
+  button.picker-arrow:active,
+html.settings-page
+  body.material-you
+  :is(.settings-page-shell, .settings-search)
+  button.vertical-scroll-arrow:active {
+  border-radius: 10px;
+}
+body.material-you
+  .settings-page-shell
+  .scrollable-picker
+  button.picker-arrow:active {
+  transform: translateY(-50%) scale(0.94);
+}
+html.settings-page
+  body.material-you
+  :is(.settings-page-shell, .settings-search)
+  button.vertical-scroll-arrow:active {
+  transform: translateX(-50%) scale(0.94);
+}
+body.material-you
+  .settings-page-shell
+  .scrollable-picker
+  button.picker-arrow:focus-visible,
+html.settings-page
+  body.material-you
+  :is(.settings-page-shell, .settings-search)
+  button.vertical-scroll-arrow:focus-visible {
+  outline: 2px solid var(--expressive-primary, var(--accent));
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-page-shell .scrollable-picker button.picker-arrow:not([hidden]),
+  html.settings-page
+    :is(.settings-page-shell, .settings-search)
+    button.vertical-scroll-arrow:not([hidden]) {
+    transition: none;
+  }
+}

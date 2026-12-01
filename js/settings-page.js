@@ -7,6 +7,9 @@ import { initSettingsPageSearch } from "./settings-search.js";
 import { searchEngines } from "./search.js";
 import { APP_VERSION } from "./version.js";
 
+const CHEVRON_ICON_SVG =
+  '<svg class="picker-arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+
 function addVerticalScrollControls(list) {
   const frame = document.createElement("div");
   frame.className = "vertical-scroll-frame";
@@ -19,6 +22,7 @@ function addVerticalScrollControls(list) {
     button.type = "button";
     button.className = "vertical-scroll-arrow scroll-" + side;
     button.setAttribute("aria-label", "Scroll " + label + " " + side);
+    button.innerHTML = CHEVRON_ICON_SVG;
     button.hidden = true;
     button.addEventListener("click", () => {
       list.scrollBy({
@@ -41,14 +45,17 @@ function addVerticalScrollControls(list) {
   };
   list.addEventListener("scroll", update, { passive: true });
   new ResizeObserver(update).observe(list);
-  new MutationObserver(update).observe(list, { childList: true, subtree: true });
+  new MutationObserver(update).observe(list, {
+    childList: true,
+    subtree: true,
+  });
   update();
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
   const controlStyles = document.createElement("link");
   controlStyles.rel = "stylesheet";
-  controlStyles.href = "css/settings-controls.css?v=10";
+  controlStyles.href = "css/settings-controls.css";
   document.head.appendChild(controlStyles);
 
   document.documentElement.classList.add("settings-page");
@@ -351,7 +358,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     picker.setAttribute(
       "aria-label",
       picker.dataset.label ||
-      picker.closest(".setting-row")?.querySelector("h3")?.textContent.trim() ||
+        picker
+          .closest(".setting-row")
+          ?.querySelector("h3")
+          ?.textContent.trim() ||
         "Settings option",
     );
     picker
@@ -362,13 +372,25 @@ document.addEventListener("DOMContentLoaded", async () => {
     dropdown?.classList.remove("hidden");
     dropdown?.removeAttribute("role");
 
-    if (dropdown && ["themeSelect", "clockStyleSelect", "suggestProviderSelect"].includes(selectId)) {
+    if (
+      dropdown &&
+      [
+        "themeSelect",
+        "clockStyleSelect",
+        "searchBarLayoutSelect",
+        "suggestProviderSelect",
+      ].includes(selectId)
+    ) {
       picker.classList.add("scrollable-picker");
       const makeArrow = (side, direction) => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "picker-arrow picker-arrow-" + side;
-        button.setAttribute("aria-label", "Scroll " + picker.getAttribute("aria-label") + " " + side);
+        button.setAttribute(
+          "aria-label",
+          "Scroll " + picker.getAttribute("aria-label") + " " + side,
+        );
+        button.innerHTML = CHEVRON_ICON_SVG;
         button.addEventListener("click", () => {
           dropdown.scrollBy({
             left: direction * Math.max(1, dropdown.clientWidth - 48),
@@ -382,7 +404,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       const right = makeArrow("right", 1);
       const updateEdges = () => {
         left.hidden = dropdown.scrollLeft <= 1;
-        right.hidden = dropdown.scrollWidth - dropdown.clientWidth - dropdown.scrollLeft <= 1;
+        right.hidden =
+          dropdown.scrollWidth - dropdown.clientWidth - dropdown.scrollLeft <=
+          1;
         dropdown.classList.toggle("fade-left", !left.hidden);
         dropdown.classList.toggle("fade-right", !right.hidden);
       };
@@ -500,14 +524,22 @@ document.addEventListener("DOMContentLoaded", async () => {
   const styles = document.getElementById("materialYouStyles");
   const themeHelp = document.getElementById("themePickerHelp");
   const regularThemeHelp = themeHelp.textContent;
-  const themeOptions = Array.from(themeSelect.querySelectorAll(".select-option"));
+  const themeOptions = Array.from(
+    themeSelect.querySelectorAll(".select-option"),
+  );
   const regularTheme = (settings) => {
-    const value = settings.theme === "material-you" ? settings.previousTheme : settings.theme;
-    return themeOptions.some((option) => option.dataset.value === value) ? value : "dark";
+    const value =
+      settings.theme === "material-you"
+        ? settings.previousTheme
+        : settings.theme;
+    return themeOptions.some((option) => option.dataset.value === value)
+      ? value
+      : "dark";
   };
 
   const materialStyle = (settings) => {
-    if (["natural", "expressive"].includes(settings.materialYouStyle)) return settings.materialYouStyle;
+    if (["natural", "expressive"].includes(settings.materialYouStyle))
+      return settings.materialYouStyle;
     return settings.theme === "material-you" ? "expressive" : "natural";
   };
 
@@ -515,7 +547,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const enabled = settings.theme === "material-you";
     modeToggle.checked = enabled;
     styles.hidden = !enabled;
-    styles.querySelector(`input[value="${materialStyle(settings)}"]`).checked = true;
+    styles.querySelector(`input[value="${materialStyle(settings)}"]`).checked =
+      true;
     themeHelp.textContent = enabled
       ? "Turn off Material You below to choose a theme."
       : regularThemeHelp;
@@ -541,7 +574,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
   themeSelect.addEventListener("change", () => {
-    if (!modeToggle.checked) autoSaveSettings({ theme: themeSelect.dataset.value });
+    if (!modeToggle.checked)
+      autoSaveSettings({ theme: themeSelect.dataset.value });
   });
 
   const clockPreviewOptions = [];
@@ -604,7 +638,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   updateClockStylePreviews();
   window.setInterval(() => updateClockStylePreviews(), 1000);
   initSettingsPageSearch();
-  document.querySelectorAll(".engine-selection-list, .settings-search-results")
+  document
+    .querySelectorAll(".engine-selection-list, .settings-search-results")
     .forEach(addVerticalScrollControls);
 
   const overlay = document.getElementById("bgOverlay");
