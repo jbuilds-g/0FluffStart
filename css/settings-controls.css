@@ -1065,3 +1065,44 @@ body.material-you #data button.secondary:focus-visible {
   color: var(--md-sys-color-on-primary-container);
   border-radius: 8px 999px 999px 8px;
 }
+
+.vertical-scroll-frame {
+  position: relative;
+  min-width: 0;
+}
+.vertical-scroll-frame > :is(.fade-top, .fade-bottom) {
+  mask-image: linear-gradient(to bottom, var(--top-edge, black), black 40px,
+    black calc(100% - 40px), var(--bottom-edge, black));
+}
+.vertical-scroll-frame > .fade-top { --top-edge: transparent; }
+.vertical-scroll-frame > .fade-bottom { --bottom-edge: transparent; }
+
+.vertical-scroll-arrow:not([hidden]) {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+.vertical-scroll-arrow::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+}
+.vertical-scroll-arrow.scroll-up { top: 0; }
+.vertical-scroll-arrow.scroll-down { bottom: 0; }
+.vertical-scroll-arrow.scroll-up::after { rotate: -45deg; }
+.vertical-scroll-arrow.scroll-down::after { rotate: 135deg; }
+.vertical-scroll-arrow:focus-visible { outline: 2px solid var(--accent); }

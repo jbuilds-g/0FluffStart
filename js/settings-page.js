@@ -7,6 +7,44 @@ import { initSettingsPageSearch } from "./settings-search.js";
 import { searchEngines } from "./search.js";
 import { APP_VERSION } from "./version.js";
 
+function addVerticalScrollControls(list) {
+  const frame = document.createElement("div");
+  frame.className = "vertical-scroll-frame";
+  list.before(frame);
+  frame.appendChild(list);
+
+  const label = list.getAttribute("aria-label") || "engine list";
+  const makeArrow = (side, direction) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "vertical-scroll-arrow scroll-" + side;
+    button.setAttribute("aria-label", "Scroll " + label + " " + side);
+    button.hidden = true;
+    button.addEventListener("click", () => {
+      list.scrollBy({
+        top: direction * Math.max(1, list.clientHeight - 48),
+        behavior: scrollBehavior(),
+      });
+    });
+    frame.appendChild(button);
+    return button;
+  };
+
+  const up = makeArrow("up", -1);
+  const down = makeArrow("down", 1);
+  const update = () => {
+    const height = list.clientHeight;
+    up.hidden = !height || list.scrollTop <= 1;
+    down.hidden = !height || list.scrollHeight - height - list.scrollTop <= 1;
+    list.classList.toggle("fade-top", !up.hidden);
+    list.classList.toggle("fade-bottom", !down.hidden);
+  };
+  list.addEventListener("scroll", update, { passive: true });
+  new ResizeObserver(update).observe(list);
+  new MutationObserver(update).observe(list, { childList: true, subtree: true });
+  update();
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const controlStyles = document.createElement("link");
   controlStyles.rel = "stylesheet";
@@ -566,6 +604,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   updateClockStylePreviews();
   window.setInterval(() => updateClockStylePreviews(), 1000);
   initSettingsPageSearch();
+  document.querySelectorAll(".engine-selection-list, .settings-search-results")
+    .forEach(addVerticalScrollControls);
 
   const overlay = document.getElementById("bgOverlay");
   overlay?.classList.remove("bg-overlay-active");
