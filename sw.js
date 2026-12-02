@@ -24,6 +24,10 @@ const CORE_APP_SHELL = [
   "./css/themes.css",
   "./css/utilities.css",
   "./css/variables.css",
+  "./css/material-typography.css",
+
+  "./assets/fonts/gflex_variable.ttf",
+  "./assets/fonts/LICENSE-GoogleSansFlex.txt",
 
   "./assets/icons/arrow-up.svg",
   "./assets/icons/back.svg",

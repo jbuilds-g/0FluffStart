@@ -761,6 +761,17 @@ html.settings-page .settings-page-shell .setting-slider-row > .slider {
   border-left: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
 }
 
+.settings-page-shell
+  :is(#searchBarLayoutSelect, #materialYouStyles)
+  .settings-searchbar-preview-unified
+  > .searchbar-mock-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  justify-content: center;
+  padding: 0 6px;
+}
+
 @media (min-width: 901px) {
   .settings-page-shell
     :is(#searchBarLayoutSelect, #materialYouStyles)
@@ -776,10 +787,6 @@ html.settings-page .settings-page-shell .setting-slider-row > .slider {
     :is(#searchBarLayoutSelect, #materialYouStyles)
     .settings-searchbar-preview-unified
     > .searchbar-mock-input {
-    flex: 1 1 auto;
-    min-width: 0;
-    width: auto;
-    justify-content: center;
     padding: 0 14px;
   }
 
@@ -1189,16 +1196,161 @@ body.material-you #data button.secondary:focus-visible {
   height: 1px;
   opacity: 0;
 }
-.settings-page-shell #materialYouStyles .settings-searchbar-preview {
-  border-radius: 999px;
+.material-style-preview {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
 }
-.settings-page-shell
-  #materialYouStyles
-  .material-style-card:has([value="expressive"])
-  .searchbar-mock-submit {
+.material-preview-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 30px;
+  padding: 0 4px 0 10px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--md-sys-color-surface-container-high, var(--card-hover));
+  border: 1px solid var(--border);
+}
+.material-preview-engine {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+}
+.material-preview-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--dim);
+  text-align: left;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.material-preview-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  color: var(--accent);
+}
+.material-preview-submit .icon-mask {
+  width: 12px;
+  height: 12px;
+}
+.material-preview-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.material-preview-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--md-sys-color-surface-container, var(--card-hover));
+}
+.material-preview-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--card-hover);
+  border: 1px solid var(--border);
+}
+.material-preview-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 30px;
+  height: 18px;
+  padding: 2px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.material-preview-switch-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--bg);
+}
+.material-style-card:has([value="natural"]) {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+  font-variation-settings: normal;
+}
+.material-style-card:has([value="expressive"]) {
+  font-family: "Google Sans Flex", var(--font-main);
+  font-variation-settings: "ROND" 100;
+  letter-spacing: 0;
+}
+.material-style-card:has([value="expressive"]) strong {
+  font-weight: 700;
+  font-variation-settings: "wdth" 112, "slnt" -4, "GRAD" 80, "ROND" 100;
+}
+.material-style-card:has([value="expressive"]) .material-preview-search {
+  border-color: var(--md-sys-color-outline-variant, var(--border));
+}
+.material-style-card:has([value="expressive"]) .material-preview-submit {
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
-  border-radius: 8px 999px 999px 8px;
+}
+.material-style-card:has([value="expressive"]) .material-preview-tile {
+  border-radius: 9px;
+  color: var(--md-sys-color-primary, var(--accent));
+  background: var(--md-sys-color-surface-container-high, var(--card-hover));
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--md-sys-color-outline-variant, var(--border)) 70%,
+      transparent
+    );
+}
+.material-style-card:has([value="expressive"]) .material-preview-pill {
+  border-radius: 999px;
+  border-color: transparent;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.material-style-card:has([value="expressive"]) .material-preview-switch {
+  background: var(--md-sys-color-primary, var(--accent));
+}
+.material-style-card:has([value="expressive"]) .material-preview-switch-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--md-sys-color-on-primary, var(--bg));
+}
+.material-style-card:has([value="expressive"])
+  .material-preview-switch-thumb
+  .icon-mask {
+  width: 9px;
+  height: 9px;
+  color: var(--md-sys-color-primary, var(--accent));
 }
 
 .vertical-scroll-frame {

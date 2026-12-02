@@ -1,649 +1,909 @@
-import { scrollBehavior } from "./utils.js";
-import "./main.js";
-import { autoSaveSettings, setCustomSelectValue } from "./ui.js";
+import { customConfirm, loadSettings, showToast } from "./ui.js";
+import { CustomCursorEngine } from "./cursor.js";
 import { store } from "./store.js";
-import { renderLinkManager } from "./links.js";
-import { initSettingsPageSearch } from "./settings-search.js";
-import { searchEngines } from "./search.js";
-import { APP_VERSION } from "./version.js";
+import { generateId, scrollBehavior, focusDialog } from "./utils.js";
+import { getFolderDepth } from "./links.js";
+import { installQuickLinksDragEngine } from "./quick-links-drag.js?v=17";
 
-function addVerticalScrollControls(list) {
-  const frame = document.createElement("div");
-  frame.className = "vertical-scroll-frame";
-  list.before(frame);
-  frame.appendChild(list);
+const grid = document.getElementById("quickLinksGrid");
+const emptyState = document.getElementById("emptyState");
+const breadcrumbs = document.getElementById("breadcrumbs");
+const separator = document.getElementById("breadcrumbSeparator");
+const editor = document.getElementById("linkEditorModal");
+const nameInput = document.getElementById("editName");
+const urlInput = document.getElementById("editUrl");
+const urlRow = document.getElementById("editUrlRow");
 
-  const label = list.getAttribute("aria-label") || "engine list";
-  const makeArrow = (side, direction) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "vertical-scroll-arrow scroll-" + side;
-    button.setAttribute("aria-label", "Scroll " + label + " " + side);
-    button.innerHTML =
-      '<span class="icon-mask icon-chevron" aria-hidden="true"></span>';
-    button.hidden = true;
-    button.addEventListener("click", () => {
-      list.scrollBy({
-        top: direction * Math.max(1, list.clientHeight - 48),
-        behavior: scrollBehavior(),
-      });
-    });
-    frame.appendChild(button);
-    return button;
-  };
+let currentFolderId = null;
+let editingId = null;
+let creatingFolder = false;
 
-  const up = makeArrow("up", -1);
-  const down = makeArrow("down", 1);
-  const update = () => {
-    const height = list.clientHeight;
-    up.hidden = !height || list.scrollTop <= 1;
-    down.hidden = !height || list.scrollHeight - height - list.scrollTop <= 1;
-    list.classList.toggle("fade-top", !up.hidden);
-    list.classList.toggle("fade-bottom", !down.hidden);
-  };
-  list.addEventListener("scroll", update, { passive: true });
-  new ResizeObserver(update).observe(list);
-  new MutationObserver(update).observe(list, {
-    childList: true,
-    subtree: true,
-  });
-  update();
+function childrenOf(parentId) {
+  return (store.getState().links || []).filter(
+    (link) => (link.parentId || null) === parentId,
+  );
 }
 
-document.addEventListener("DOMContentLoaded", async () => {
-  const controlStyles = document.createElement("link");
-  controlStyles.rel = "stylesheet";
-  controlStyles.href = "css/settings-controls.css";
-  document.head.appendChild(controlStyles);
+function isDescendant(candidateId, ancestorId, links) {
+  let current = candidateId;
+  const visited = new Set();
+  while (current && !visited.has(current)) {
+    if (current === ancestorId) return true;
+    visited.add(current);
+    current = links.find((link) => link.id === current)?.parentId || null;
+  }
+  return false;
+}
 
-  document.documentElement.classList.add("settings-page");
+function getSubtreeFolderDepth(folderId, links, path = new Set()) {
+  if (path.has(folderId)) return 0;
+  const root = links.find((link) => link.id === folderId);
+  if (!root?.isFolder) return 0;
 
-  const isMobileDevice =
-    navigator.userAgentData?.mobile === true ||
-    /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-      navigator.userAgent,
-    ) ||
-    (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  document.documentElement.classList.toggle(
-    "settings-mobile-context",
-    isMobileDevice,
+  const nextPath = new Set(path);
+  nextPath.add(folderId);
+  const children = links.filter(
+    (link) => link.parentId === folderId && link.isFolder,
   );
-  document.documentElement.classList.toggle(
-    "settings-desktop-context",
-    !isMobileDevice,
+  if (!children.length) return 1;
+  return (
+    1 +
+    Math.max(
+      ...children.map((child) =>
+        getSubtreeFolderDepth(child.id, links, nextPath),
+      ),
+    )
   );
+}
 
-  const footerVersion = document.querySelector(
-    ".settings-page-footer [data-version]",
-  );
-  if (footerVersion) footerVersion.textContent = `v${APP_VERSION}`;
+function renderBreadcrumbs() {
+  breadcrumbs.innerHTML = "";
+  const state = store.getState();
+  const links = state.links || [];
+  const chain = [];
+  let id = currentFolderId;
+  const visited = new Set();
 
-  const scrollAnchor = document.createElement("button");
-  scrollAnchor.type = "button";
-  scrollAnchor.id = "settingsModalScrollAnchor";
-  scrollAnchor.className = "settings-modal-scroll-anchor hidden";
-  scrollAnchor.setAttribute("aria-label", "Return upward");
-  scrollAnchor.innerHTML =
-    '<span class="icon-mask icon-arrow-up" aria-hidden="true"></span>';
-  document.body.appendChild(scrollAnchor);
-
-  const scrollAnchorStyle = document.createElement("style");
-  scrollAnchorStyle.textContent = `
-    html.settings-page .settings-modal-scroll-anchor {
-      position:fixed !important;
-      right:calc(36px + env(safe-area-inset-right)) !important;
-      bottom:96px !important;
-      z-index:90 !important;
-      display:inline-flex !important;
-      align-items:center !important;
-      justify-content:center !important;
-      width:40px !important;
-      height:40px !important;
-      min-width:40px !important;
-      min-height:40px !important;
-      padding:0 !important;
-      opacity:1 !important;
-      pointer-events:auto !important;
-      visibility:visible !important;
-    }
-    html.settings-page .settings-modal-scroll-anchor.hidden {
-      display:none !important;
-    }
-    @media (max-width:900px) {
-      html.settings-page .settings-modal-scroll-anchor {
-        right:calc(28px + env(safe-area-inset-right)) !important;
-        bottom:calc(118px + env(safe-area-inset-bottom)) !important;
-      }
-    }
-  `;
-  document.head.appendChild(scrollAnchorStyle);
-
-  const updateSettingsScrollAnchor = () => {
-    scrollAnchor.classList.toggle("hidden", window.scrollY <= 360);
-  };
-  window.addEventListener("scroll", updateSettingsScrollAnchor, {
-    passive: true,
-  });
-  scrollAnchor.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: scrollBehavior() });
-  });
-  updateSettingsScrollAnchor();
-
-  const backgroundPreviewCard = document.getElementById("bgPreviewCard");
-  const backgroundPreviewModal = document.getElementById(
-    "customBackgroundPreviewModal",
-  );
-  const backgroundPreviewClose = document.getElementById(
-    "customBackgroundPreviewClose",
-  );
-  const backgroundFullImage = document.getElementById(
-    "customBackgroundFullImage",
-  );
-  const backgroundFullVideo = document.getElementById(
-    "customBackgroundFullVideo",
-  );
-
-  const closeBackgroundPreview = () => {
-    if (!backgroundPreviewModal) return;
-    backgroundPreviewModal.classList.add("hidden");
-    backgroundPreviewModal.setAttribute("aria-hidden", "true");
-    backgroundPreviewModal.classList.remove("is-video-preview");
-    backgroundFullImage?.classList.add("hidden");
-    backgroundFullVideo?.classList.add("hidden");
-    if (backgroundFullVideo) {
-      backgroundFullVideo.pause();
-      backgroundFullVideo.removeAttribute("src");
-      backgroundFullVideo.load();
-    }
-    document.body.classList.remove("modal-open");
-    window.customCursorInstance?.setVisible(true);
-  };
-
-  const openBackgroundPreview = () => {
-    if (!backgroundPreviewCard || !backgroundPreviewModal) return;
-
-    const previewImage = document.getElementById("bgPreviewImage");
-    const previewVideo = document.getElementById("bgPreviewVideo");
-    const activeMedia =
-      previewImage && !previewImage.classList.contains("hidden")
-        ? previewImage
-        : previewVideo && !previewVideo.classList.contains("hidden")
-          ? previewVideo
-          : null;
-
-    if (!activeMedia?.src) return;
-
-    backgroundFullImage?.classList.add("hidden");
-    backgroundFullVideo?.classList.add("hidden");
-
-    const isVideoPreview = activeMedia === previewVideo;
-    backgroundPreviewModal.classList.toggle("is-video-preview", isVideoPreview);
-
-    if (activeMedia === previewImage && backgroundFullImage) {
-      backgroundFullImage.src = activeMedia.src;
-      backgroundFullImage.classList.remove("hidden");
-    } else if (backgroundFullVideo) {
-      backgroundFullVideo.src = activeMedia.src;
-      backgroundFullVideo.preload = "metadata";
-      backgroundFullVideo.classList.remove("hidden");
-      backgroundFullVideo.play().catch(() => {});
-    }
-
-    backgroundPreviewModal.classList.remove("hidden");
-    backgroundPreviewModal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("modal-open");
-    window.customCursorInstance?.setVisible(false);
-    backgroundPreviewClose?.focus();
-  };
-
-  if (backgroundPreviewCard) {
-    backgroundPreviewCard.setAttribute("role", "button");
-    backgroundPreviewCard.setAttribute("tabindex", "0");
-    backgroundPreviewCard.setAttribute(
-      "aria-label",
-      "Open full custom background preview",
-    );
-    backgroundPreviewCard.addEventListener("click", openBackgroundPreview);
-    backgroundPreviewCard.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        openBackgroundPreview();
-      }
-    });
+  while (id && !visited.has(id)) {
+    visited.add(id);
+    const folder = links.find((link) => link.id === id);
+    if (!folder) break;
+    chain.unshift(folder);
+    id = folder.parentId || null;
   }
 
-  backgroundPreviewClose?.addEventListener("click", closeBackgroundPreview);
-  backgroundPreviewModal?.addEventListener("click", (event) => {
-    if (event.target === backgroundPreviewModal) closeBackgroundPreview();
-  });
-  document.addEventListener("keydown", (event) => {
-    if (
-      event.key === "Escape" &&
-      backgroundPreviewModal &&
-      !backgroundPreviewModal.classList.contains("hidden")
-    ) {
-      closeBackgroundPreview();
+  separator.classList.toggle("hidden", chain.length === 0);
+  chain.forEach((folder, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = folder.name;
+    button.disabled = index === chain.length - 1;
+    button.addEventListener("click", () => {
+      if (!button.disabled) navigate(folder.id);
+    });
+    breadcrumbs.appendChild(button);
+    if (index < chain.length - 1) {
+      const slash = document.createElement("span");
+      slash.textContent = "/";
+      slash.className = "quick-links-breadcrumb-separator";
+      breadcrumbs.appendChild(slash);
     }
   });
+}
 
-  const nav = document.querySelector(".settings-section-nav");
-  const sections = Array.from(document.querySelectorAll(".settings-section"));
-  if (!nav || !sections.length) return;
+function render() {
+  closeDesktopActionMenus();
+  const links = childrenOf(currentFolderId);
+  grid.innerHTML = "";
+  renderBreadcrumbs();
+  emptyState.classList.add("hidden");
 
-  const navLinks = Array.from(nav.querySelectorAll("a[href^='#']"));
-  const setActiveSection = (id) => {
-    navLinks.forEach((link) => {
-      const active = link.getAttribute("href") === `#${id}`;
-      link.classList.toggle("active", active);
-      if (active) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    });
-  };
+  const addFolder = document.createElement("button");
+  addFolder.type = "button";
+  addFolder.className = "quick-link-add-card quick-link-add-folder";
+  addFolder.title = "Add Folder";
+  addFolder.setAttribute("aria-label", "Add Folder");
+  addFolder.innerHTML =
+    '<span class="quick-link-add-plus" aria-hidden="true">+</span><span class="quick-link-add-label">Folder</span>';
+  addFolder.addEventListener("click", () => openEditor(null, true));
 
-  const updateFromHash = () => {
-    const id = window.location.hash.slice(1);
-    setActiveSection(
-      id && sections.some((section) => section.id === id) ? id : sections[0].id,
-    );
-  };
+  const addLink = document.createElement("button");
+  addLink.type = "button";
+  addLink.className = "quick-link-add-card quick-link-add-link";
+  addLink.title = "Add Link";
+  addLink.setAttribute("aria-label", "Add Link");
+  addLink.innerHTML =
+    '<span class="quick-link-add-plus" aria-hidden="true">+</span><span class="quick-link-add-label">Link</span>';
+  addLink.addEventListener("click", () => openEditor());
 
-  navLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-      const id = link.getAttribute("href")?.slice(1);
-      if (id) setActiveSection(id);
-    });
-  });
+  links.forEach((link) => {
+    const card = document.createElement("article");
+    card.className = "link-item quick-link-card";
+    card.dataset.id = link.id;
+    card.tabIndex = 0;
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (visible) setActiveSection(visible.target.id);
-    },
-    { rootMargin: "-96px 0px -55% 0px", threshold: [0.05, 0.2, 0.5] },
-  );
-  sections.forEach((section) => observer.observe(section));
-
-  const engineSelectionList = document.getElementById("engineSelectionList");
-  if (engineSelectionList) {
-    let engineListScrollIntent = false;
-
-    engineSelectionList.addEventListener("pointerdown", () => {
-      engineListScrollIntent = true;
-    });
-
-    engineSelectionList.addEventListener("pointerleave", () => {
-      engineListScrollIntent = false;
-    });
-
-    engineSelectionList.addEventListener(
-      "wheel",
-      (event) => {
-        if (engineListScrollIntent || event.ctrlKey || event.deltaY === 0) {
-          return;
-        }
-
-        const deltaMultiplier =
-          event.deltaMode === WheelEvent.DOM_DELTA_LINE
-            ? 16
-            : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
-              ? window.innerHeight
-              : 1;
-
-        event.preventDefault();
-        window.scrollBy({
-          top: event.deltaY * deltaMultiplier,
-          behavior: "auto",
-        });
-      },
-      { passive: false },
-    );
-  }
-
-  const syncScrollbarTheme = () => {
-    const styles = getComputedStyle(document.body);
-    const accent = styles.getPropertyValue("--accent").trim();
-    const card = styles.getPropertyValue("--card").trim();
-    if (!accent || !card) return;
-
-    const root = document.documentElement;
-    root.style.setProperty(
-      "--settings-scrollbar-thumb",
-      `color-mix(in srgb, ${accent} 58%, ${card})`,
-    );
-    root.style.setProperty(
-      "--settings-scrollbar-thumb-hover",
-      `color-mix(in srgb, ${accent} 78%, ${card})`,
-    );
-  };
-
-  const scrollbarThemeObserver = new MutationObserver(() => {
-    syncScrollbarTheme();
-  });
-
-  scrollbarThemeObserver.observe(document.body, {
-    attributes: true,
-    attributeFilter: ["class", "style"],
-  });
-
-  const themePreviewColors = {
-    dark: ["#000000", "#141418", "#00aaff"],
-    amoled: ["#000000", "#000000", "#ffffff"],
-    light: ["#f2f2f7", "#ffffff", "#007aff"],
-    cyberpunk: ["#050505", "#121212", "#f0e600"],
-    sunset: ["#2d1b2e", "#442646", "#ef476f"],
-    forest: ["#1a2f1a", "#2d4c2d", "#c3e6c3"],
-    paper: ["#f9f7f2", "#ffffff", "#222222"],
-    luminous: ["#0f172a", "#1e293b", "#38bdf8"],
-    nord: ["#2e3440", "#3b4252", "#88c0d0"],
-    dracula: ["#282a36", "#44475a", "#bd93f9"],
-    retro: ["#0d0202", "#1a0505", "#ffb000"],
-    rose: ["#191724", "#1f1d2e", "#ebbcba"],
-    "night-glow": ["#000000", "#0a0a0a", "#ffffff"],
-    heatwave: ["#1f0a00", "#2d0f02", "#ff4500"],
-    slate: ["#1a1a1a", "#252525", "#ffd700"],
-    "toxic-tide": ["#041614", "#09201d", "#2fbfa2"],
-    "evergreen-archive": ["#1a2416", "#253321", "#d9c588"],
-  };
-
-  const setupVisualPicker = (selectId, previewBuilder) => {
-    const picker = document.getElementById(selectId);
-    if (!picker) return;
-
-    picker.classList.add("clock-style-picker");
-    picker.setAttribute("role", "radiogroup");
-    picker.setAttribute(
-      "aria-label",
-      picker.dataset.label ||
-        picker
-          .closest(".setting-row")
-          ?.querySelector("h3")
-          ?.textContent.trim() ||
-        "Settings option",
-    );
-    picker
-      .querySelector(".select-trigger")
-      ?.setAttribute("aria-hidden", "true");
-
-    const dropdown = picker.querySelector(".select-dropdown");
-    dropdown?.classList.remove("hidden");
-    dropdown?.removeAttribute("role");
-
-    if (
-      dropdown &&
-      [
-        "themeSelect",
-        "clockStyleSelect",
-        "searchBarLayoutSelect",
-        "suggestProviderSelect",
-      ].includes(selectId)
-    ) {
-      picker.classList.add("scrollable-picker");
-      const makeArrow = (side, direction) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "picker-arrow picker-arrow-" + side;
-        button.setAttribute(
-          "aria-label",
-          "Scroll " + picker.getAttribute("aria-label") + " " + side,
-        );
-        button.innerHTML =
-          '<span class="icon-mask icon-chevron" aria-hidden="true"></span>';
-        button.addEventListener("click", () => {
-          dropdown.scrollBy({
-            left: direction * Math.max(1, dropdown.clientWidth - 48),
-            behavior: scrollBehavior(),
-          });
-        });
-        picker.appendChild(button);
-        return button;
-      };
-      const left = makeArrow("left", -1);
-      const right = makeArrow("right", 1);
-      const updateEdges = () => {
-        left.hidden = dropdown.scrollLeft <= 1;
-        right.hidden =
-          dropdown.scrollWidth - dropdown.clientWidth - dropdown.scrollLeft <=
-          1;
-        dropdown.classList.toggle("fade-left", !left.hidden);
-        dropdown.classList.toggle("fade-right", !right.hidden);
-      };
-      dropdown.addEventListener("scroll", updateEdges, { passive: true });
-      new ResizeObserver(updateEdges).observe(dropdown);
-      updateEdges();
-    }
-
-    const options = Array.from(picker.querySelectorAll(".select-option"));
-    options.forEach((option) => {
-      const label = option.textContent.trim();
-      const preview = previewBuilder(option, label);
-      const labelEl = document.createElement("span");
-      labelEl.className = "settings-clock-label";
-      labelEl.textContent = label;
-      option.replaceChildren(preview, labelEl);
-      option.removeAttribute("aria-selected");
-      option.setAttribute("role", "radio");
-      option.setAttribute("tabindex", "0");
-      option.setAttribute("aria-label", label);
-      option.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          option.click();
-          return;
-        }
-        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-        event.preventDefault();
-        const index = options.indexOf(option);
-        const next =
-          event.key === "ArrowRight"
-            ? (index + 1) % options.length
-            : (index - 1 + options.length) % options.length;
-        options[next]?.focus({ preventScroll: true });
-        options[next]?.scrollIntoView({
-          behavior: scrollBehavior(),
-          block: "nearest",
-          inline: "center",
-        });
-      });
-    });
-
-    const syncSelection = () => {
-      const value = picker.dataset.value;
-      options.forEach((option) =>
-        option.setAttribute(
-          "aria-checked",
-          option.dataset.value === value ? "true" : "false",
-        ),
-      );
-    };
-    picker.addEventListener("change", syncSelection);
-    syncSelection();
-  };
-
-  const buildThemePreviewGradient = (colors) => {
-    const [base, secondary, accent, extra] = colors;
-    const fallback = base || "#141418";
-    const glowA = secondary || accent || fallback;
-    const glowB = accent || secondary || fallback;
-    const glowC = extra || glowA || fallback;
-
-    return [
-      `radial-gradient(circle at 22% 50%, ${glowA} 0%, transparent 62%)`,
-      `radial-gradient(circle at 78% 50%, ${glowB} 0%, transparent 62%)`,
-      `radial-gradient(circle at 50% 50%, ${glowC} 0%, transparent 72%)`,
-      `linear-gradient(135deg, ${fallback}, ${fallback})`,
-    ].join(", ");
-  };
-
-  const createThemePreview = (option) => {
-    const value = option.dataset.value || "dark";
-    const colors = themePreviewColors[value] || themePreviewColors.dark;
-    const preview = document.createElement("span");
-    preview.className = "settings-clock-preview settings-theme-preview";
-    preview.setAttribute("aria-hidden", "true");
-    preview.style.background = buildThemePreviewGradient(colors);
-    return preview;
-  };
-
-  setupVisualPicker("themeSelect", createThemePreview);
-
-  setupVisualPicker("searchBarLayoutSelect", (option) => {
-    const preview = document.createElement("span");
-    const layout = option.dataset.value || "unified";
-    preview.className = `settings-clock-preview settings-searchbar-preview settings-searchbar-preview-${layout}`;
-    preview.setAttribute("aria-hidden", "true");
-    preview.innerHTML = `
-      <span class="searchbar-mock-engine">G</span>
-      <span class="searchbar-mock-input"></span>
-      <span class="searchbar-mock-submit"><span class="icon-mask icon-search"></span></span>
-    `;
-    return preview;
-  });
-
-  const providerPicker = document.getElementById("suggestProviderSelect");
-  if (providerPicker) {
-    providerPicker.dataset.label = "Suggestion Provider";
-  }
-
-  setupVisualPicker("suggestProviderSelect", (option) => {
-    const value = option.dataset.value;
-    const name = value === "auto" ? "Browser Default" : value;
-    const engine = searchEngines.find((item) => item.name === name);
-    const preview = document.createElement("span");
-    preview.className = "settings-clock-preview settings-provider-preview";
-    preview.setAttribute("aria-hidden", "true");
-    preview.innerHTML =
-      engine?.icon || '<span class="icon-mask icon-search"></span>';
-    return preview;
-  });
-
-  const themeSelect = document.getElementById("themeSelect");
-  const modeToggle = document.getElementById("materialYouToggle");
-  const styles = document.getElementById("materialYouStyles");
-  const themeHelp = document.getElementById("themePickerHelp");
-  const regularThemeHelp = themeHelp.textContent;
-  const themeOptions = Array.from(
-    themeSelect.querySelectorAll(".select-option"),
-  );
-  const regularTheme = (settings) => {
-    const value =
-      settings.theme === "material-you"
-        ? settings.previousTheme
-        : settings.theme;
-    return themeOptions.some((option) => option.dataset.value === value)
-      ? value
-      : "dark";
-  };
-
-  const materialStyle = (settings) => {
-    if (["natural", "expressive"].includes(settings.materialYouStyle))
-      return settings.materialYouStyle;
-    return settings.theme === "material-you" ? "expressive" : "natural";
-  };
-
-  const syncThemeControls = (settings) => {
-    const enabled = settings.theme === "material-you";
-    modeToggle.checked = enabled;
-    styles.hidden = !enabled;
-    styles.querySelector(`input[value="${materialStyle(settings)}"]`).checked =
-      true;
-    themeHelp.textContent = enabled
-      ? "Turn off Material You below to choose a theme."
-      : regularThemeHelp;
-    setCustomSelectValue("themeSelect", regularTheme(settings));
-    for (const option of themeOptions) {
-      option.setAttribute("aria-disabled", String(enabled));
-      option.tabIndex = enabled ? -1 : 0;
-    }
-  };
-
-  modeToggle.addEventListener("change", () => {
-    const settings = store.getState().settings;
-    const previousTheme = regularTheme(settings);
-    autoSaveSettings({
-      previousTheme,
-      theme: modeToggle.checked ? "material-you" : previousTheme,
-      materialYouStyle: materialStyle(settings),
-    });
-  });
-  styles.addEventListener("change", (event) => {
-    if (modeToggle.checked && event.target.name === "materialYouStyle") {
-      autoSaveSettings({ materialYouStyle: event.target.value });
-    }
-  });
-  themeSelect.addEventListener("change", () => {
-    if (!modeToggle.checked)
-      autoSaveSettings({ theme: themeSelect.dataset.value });
-  });
-
-  const clockPreviewOptions = [];
-
-  const formatPreviewTime = (date, settings) => {
-    const format = settings.clockFormat || "24h";
-    const showSeconds = settings.showSeconds !== false;
-    let hours = date.getHours();
-    const minutes = String(date.getMinutes()).padStart(2, "0");
-    const seconds = String(date.getSeconds()).padStart(2, "0");
-    let suffix = "";
-
-    if (format === "12h") {
-      suffix = hours >= 12 ? " PM" : " AM";
-      hours = hours % 12 || 12;
+    const icon = document.createElement("div");
+    icon.className = "link-icon-circle";
+    icon.title = link.name;
+    if (link.isFolder) {
+      icon.innerHTML =
+        '<span class="icon-mask icon-folder" style="width:26px;height:26px"></span>';
     } else {
-      hours = String(hours).padStart(2, "0");
+      const words = link.name.split(" ").filter(Boolean);
+      let acronym = words.map((word) => word[0].toUpperCase()).join("");
+      if (words.length === 1 && acronym.length === 1 && link.name.length > 1) {
+        acronym = link.name.slice(0, 2).toUpperCase();
+      }
+      const acronymEl = document.createElement("span");
+      acronymEl.className = "link-acronym";
+      acronymEl.textContent = acronym.slice(0, 3);
+      acronymEl.style.fontSize =
+        acronym.length === 1
+          ? "2rem"
+          : acronym.length === 2
+            ? "1.6rem"
+            : "1.2rem";
+      icon.appendChild(acronymEl);
     }
 
-    return `${showSeconds ? `${hours}:${minutes}:${seconds}` : `${hours}:${minutes}`}${suffix}`;
-  };
+    const name = document.createElement("div");
+    name.className = "link-name";
+    name.textContent = link.name;
 
-  const updateClockStylePreviews = (
-    settings = store.getState().settings || {},
-  ) => {
-    if (!clockPreviewOptions.length) return;
-    const time = formatPreviewTime(new Date(), settings);
-    clockPreviewOptions.forEach((preview) => {
-      preview.textContent = time;
-    });
-  };
+    const actions = document.createElement("div");
+    actions.className = "quick-link-actions";
 
-  setupVisualPicker("clockStyleSelect", (option) => {
-    const preview = document.createElement("span");
-    preview.className = `clock clock-style-${option.dataset.value || "default"} settings-clock-preview`;
-    preview.setAttribute("aria-hidden", "true");
-    clockPreviewOptions.push(preview);
-    return preview;
-  });
+    const desktopMenuButton = document.createElement("button");
+    desktopMenuButton.type = "button";
+    desktopMenuButton.className = "quick-link-desktop-menu-button";
+    desktopMenuButton.textContent = "⋯";
+    desktopMenuButton.title = "Link actions";
+    desktopMenuButton.setAttribute("aria-label", `Actions for ${link.name}`);
+    desktopMenuButton.setAttribute("aria-haspopup", "menu");
+    desktopMenuButton.setAttribute("aria-expanded", "false");
 
-  await store.init();
-  renderLinkManager();
+    const desktopActionMenu = document.createElement("div");
+    desktopActionMenu.className = "quick-link-desktop-action-menu";
+    desktopActionMenu.setAttribute("role", "menu");
+    desktopActionMenu.hidden = true;
 
-  store.subscribe((prevState, currentState) => {
-    if (prevState.settings !== currentState.settings) {
-      syncScrollbarTheme();
-      syncThemeControls(currentState.settings || {});
-      updateClockStylePreviews(currentState.settings || {});
-    }
+    const addDesktopMenuAction = (label, action, iconClass, iconStyle = "") => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("role", "menuitem");
+      button.dataset.action = action;
+      const icon = document.createElement("span");
+      icon.className = `icon-mask ${iconClass}`;
+      icon.setAttribute("aria-hidden", "true");
+      if (iconStyle) icon.style.cssText = iconStyle;
+      const text = document.createElement("span");
+      text.className = "quick-link-action-label";
+      text.textContent = label;
+      button.append(icon, text);
+      button.addEventListener("click", async (event) => {
+        event.stopPropagation();
+        closeDesktopActionMenus();
+        if (action === "edit") openEditor(link.id);
+        else if (action === "left") await moveSibling(link.id, -1);
+        else if (action === "right") await moveSibling(link.id, 1);
+        else if (action === "move") await moveOut(link.id);
+        else if (action === "move-to") openMoveToPicker(link.id);
+        else if (action === "delete") await deleteItem(link.id);
+      });
+      desktopActionMenu.appendChild(button);
+    };
+
+    addDesktopMenuAction("Edit", "edit", "icon-edit");
+    const desktopSiblings = childrenOf(link.parentId || null);
+    const desktopSiblingIndex = desktopSiblings.findIndex(
+      (item) => item.id === link.id,
+    );
+    if (desktopSiblingIndex > 0)
+      addDesktopMenuAction(
+        "Move left",
+        "left",
+        "icon-arrow-up",
+        "transform:rotate(-90deg)",
+      );
     if (
-      prevState.links !== currentState.links ||
-      prevState.expandedFolderIds !== currentState.expandedFolderIds
-    ) {
-      renderLinkManager();
-    }
+      desktopSiblingIndex >= 0 &&
+      desktopSiblingIndex < desktopSiblings.length - 1
+    )
+      addDesktopMenuAction(
+        "Move right",
+        "right",
+        "icon-arrow-up",
+        "transform:rotate(90deg)",
+      );
+    if (link.parentId)
+      addDesktopMenuAction("Move to parent", "move", "icon-back");
+    addDesktopMenuAction("Move to…", "move-to", "icon-folder");
+    addDesktopMenuAction("Delete", "delete", "icon-delete");
+
+    desktopMenuButton.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const opening = desktopActionMenu.hidden;
+      closeDesktopActionMenus();
+      closeMobileActionMenus();
+      if (opening) {
+        // Move the menu out of the card before measuring/positioning it.
+        // A transformed ancestor can otherwise become the containing block
+        // for position: fixed and make the menu appear in the wrong place.
+        desktopActionMenu._ownerCard = card;
+        desktopActionMenu._ownerActions = actions;
+        desktopActionMenu._triggerButton = desktopMenuButton;
+        document.body.appendChild(desktopActionMenu);
+        desktopActionMenu.hidden = false;
+        card.classList.add("desktop-menu-open");
+        desktopMenuButton.setAttribute("aria-expanded", "true");
+
+        desktopActionMenu.style.position = "fixed";
+        desktopActionMenu.style.right = "auto";
+        desktopActionMenu.style.bottom = "auto";
+        desktopActionMenu.style.left = "0px";
+        desktopActionMenu.style.top = "0px";
+        const triggerRect = desktopMenuButton.getBoundingClientRect();
+        const menuRect = desktopActionMenu.getBoundingClientRect();
+        const gap = 8;
+        const viewportPadding = 8;
+        const desiredTop = triggerRect.top - menuRect.height - gap;
+        const maxTop = Math.max(
+          viewportPadding,
+          window.innerHeight - menuRect.height - viewportPadding,
+        );
+        // Prefer opening upward; clamp to the viewport top if the trigger is
+        // too close to the top to fit the full menu above it.
+        const top = Math.min(Math.max(viewportPadding, desiredTop), maxTop);
+        const left = Math.min(
+          Math.max(viewportPadding, triggerRect.right - menuRect.width),
+          Math.max(
+            viewportPadding,
+            window.innerWidth - menuRect.width - viewportPadding,
+          ),
+        );
+        desktopActionMenu.style.top = top + "px";
+        desktopActionMenu.style.left = left + "px";
+      }
+    });
+    desktopActionMenu.addEventListener("click", (event) =>
+      event.stopPropagation(),
+    );
+    actions.append(desktopMenuButton, desktopActionMenu);
+
+    const handle = document.createElement("span");
+    handle.className = "quick-link-drag-handle";
+    handle.innerHTML =
+      '<span class="icon-mask icon-multidirectional-drag-handle" aria-hidden="true"></span>';
+    handle.title = "Drag to reorder or move";
+    handle.setAttribute("role", "button");
+    handle.setAttribute("tabindex", "0");
+    handle.setAttribute("aria-label", "Drag to reorder or move");
+    card.append(icon, name, actions, handle);
+    bindCard(card, link, handle);
+    grid.appendChild(card);
   });
 
-  syncScrollbarTheme();
-  syncThemeControls(store.getState().settings);
-  updateClockStylePreviews();
-  window.setInterval(() => updateClockStylePreviews(), 1000);
-  initSettingsPageSearch();
+  // Keep the add actions at the end of the current folder.
+  grid.append(addFolder, addLink);
+}
+
+function bindCard(card, link, handle) {
+  card.addEventListener("click", () => {
+    if (card.dataset.suppressNextClick === "true") {
+      delete card.dataset.suppressNextClick;
+      return;
+    }
+    if (link.isFolder) navigate(link.id);
+  });
+  card.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && link.isFolder) navigate(link.id);
+  });
+}
+
+function navigate(folderId) {
+  currentFolderId = folderId;
+  render();
+}
+
+let releaseEditorFocus;
+
+function openEditor(id = null, folderMode = false) {
+  editingId = id;
+  creatingFolder = folderMode;
+  const link = id
+    ? (store.getState().links || []).find((item) => item.id === id)
+    : null;
+  document.getElementById("editorTitle").textContent = id
+    ? link?.isFolder
+      ? "Edit Folder"
+      : "Edit Link"
+    : folderMode
+      ? "Add Folder"
+      : "Add Link";
+  nameInput.value = link?.name || "";
+  urlInput.value = link?.url || "";
+  urlRow.classList.toggle("hidden", !!(id && link?.isFolder) || folderMode);
+  editor.classList.remove("hidden");
+  releaseEditorFocus = focusDialog(editor, nameInput, closeEditor);
+}
+
+function closeEditor() {
+  editor.classList.add("hidden");
+  releaseEditorFocus?.();
+  editingId = null;
+  creatingFolder = false;
+}
+
+async function saveEditor() {
+  const name = nameInput.value.trim().slice(0, 50);
+  const url = urlInput.value.trim();
+  if (!name) return showToast("Please fill in the name.", "error");
+
+  const links = [...(store.getState().links || [])];
+
+  if (editingId) {
+    const index = links.findIndex((link) => link.id === editingId);
+    if (index < 0) return closeEditor();
+    links[index].name = name;
+    if (!links[index].isFolder) {
+      if (!url) return showToast("Please fill in the URL.", "error");
+      links[index].url = url;
+    }
+  } else if (creatingFolder) {
+    if (currentFolderId && getFolderDepth(currentFolderId, links) >= 3) {
+      return showToast("Folder depth limit reached (max 3 levels).", "error");
+    }
+    links.push({
+      id: generateId(),
+      name,
+      isFolder: true,
+      parentId: currentFolderId,
+    });
+  } else {
+    if (!url) return showToast("Please fill in the URL.", "error");
+    links.push({
+      id: generateId(),
+      name,
+      url,
+      isFolder: false,
+      parentId: currentFolderId,
+    });
+  }
+
+  const message = editingId
+    ? links.find((link) => link.id === editingId)?.isFolder
+      ? "Folder updated"
+      : "Link updated"
+    : creatingFolder
+      ? "Folder created"
+      : "Link added";
+  await store.setState({ links });
+  closeEditor();
+  render();
+  showToast(message, "success");
+}
+
+async function deleteItem(id) {
+  const links = store.getState().links || [];
+  const item = links.find((link) => link.id === id);
+  if (!item) return;
+  const confirmed = await customConfirm(
+    "This item and its contents will be permanently deleted.",
+    "Delete Item?",
+  );
+  if (!confirmed) return;
+
+  const idsToDelete = new Set([id]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    links.forEach((link) => {
+      if (
+        link.parentId &&
+        idsToDelete.has(link.parentId) &&
+        !idsToDelete.has(link.id)
+      ) {
+        idsToDelete.add(link.id);
+        changed = true;
+      }
+    });
+  }
+
+  await store.setState({
+    links: links.filter((link) => !idsToDelete.has(link.id)),
+  });
+  if (currentFolderId && idsToDelete.has(currentFolderId))
+    currentFolderId = null;
+  render();
+  showToast("Item deleted", "info");
+}
+
+async function moveOut(id) {
+  const links = [...(store.getState().links || [])];
+  const index = links.findIndex((link) => link.id === id);
+  if (index < 0) return;
+  const item = links[index];
+  const currentParent = item.parentId || null;
+  const parentFolder = currentParent
+    ? links.find((link) => link.id === currentParent)
+    : null;
+  const destinationParentId = parentFolder?.parentId || null;
+
+  item.parentId = destinationParentId;
+  links.splice(index, 1);
+
+  const siblings = links.filter(
+    (link) => (link.parentId || null) === destinationParentId,
+  );
+  const lastSiblingIndex = siblings.length
+    ? links.lastIndexOf(siblings[siblings.length - 1])
+    : -1;
+  links.splice(lastSiblingIndex + 1, 0, item);
+
+  await store.setState({ links });
+  render();
+  showToast(
+    destinationParentId ? "Moved to parent folder" : "Moved to dashboard",
+    "success",
+  );
+}
+
+async function moveSibling(id, direction) {
+  const links = [...(store.getState().links || [])];
+  const index = links.findIndex((item) => item.id === id);
+  if (index < 0) return;
+  const item = links[index];
+  const siblings = links.filter(
+    (candidate) => (candidate.parentId || null) === (item.parentId || null),
+  );
+  const siblingIndex = siblings.findIndex((candidate) => candidate.id === id);
+  const target = siblings[siblingIndex + direction];
+  if (!target) return;
+  const targetIndex = links.findIndex(
+    (candidate) => candidate.id === target.id,
+  );
+  [links[index], links[targetIndex]] = [links[targetIndex], links[index]];
+  await store.setState({ links });
+  render();
+}
+
+function openMoveToPicker(itemId) {
+  const initialLinks = store.getState().links || [];
+  const item = initialLinks.find((link) => link.id === itemId);
+  if (!item) return;
+  const overlay = document.createElement("div");
+  overlay.className = "quick-links-move-overlay";
+  const panel = document.createElement("section");
+  panel.className = "quick-links-move-panel";
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  const title = document.createElement("h2");
+  title.textContent = "Move “" + item.name + "”";
+  panel.appendChild(title);
+  const description = document.createElement("p");
+  description.className = "quick-links-move-description";
+  description.textContent =
+    "Choose a destination, then choose where to place it.";
+  panel.appendChild(description);
+  const list = document.createElement("div");
+  list.className = "quick-links-move-list";
+  panel.appendChild(list);
+  const footer = document.createElement("div");
+  footer.className = "quick-links-move-footer";
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.textContent = "Cancel";
+  cancel.addEventListener("click", close);
+  footer.appendChild(cancel);
+  panel.appendChild(footer);
+  overlay.appendChild(panel);
+  document.body.appendChild(overlay);
+  function close() {
+    overlay.remove();
+    releaseFocus();
+  }
+  function choice(label, parentId) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "quick-links-move-choice";
+    button.textContent = label;
+    button.addEventListener("click", () => showPositions(parentId, label));
+    list.appendChild(button);
+  }
+  function notice(message) {
+    const p = document.createElement("p");
+    p.className = "quick-links-move-notice";
+    p.textContent = message;
+    list.appendChild(p);
+  }
+  function showCreateFolderForm() {
+    const form = document.createElement("form");
+    form.className = "quick-links-move-create-form";
+    const field = document.createElement("div");
+    field.className = "field";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.id = "moveFolderName";
+    input.maxLength = 50;
+    input.autocomplete = "off";
+    input.placeholder = " ";
+    const label = document.createElement("label");
+    label.htmlFor = input.id;
+    label.textContent = "New folder name";
+    field.append(input, label);
+    const actions = document.createElement("div");
+    actions.className = "quick-links-move-create-actions";
+    const cancelCreate = document.createElement("button");
+    cancelCreate.type = "button";
+    cancelCreate.className = "quick-links-move-secondary";
+    cancelCreate.textContent = "Cancel";
+    cancelCreate.addEventListener("click", showDestinations);
+    const create = document.createElement("button");
+    create.type = "submit";
+    create.className = "quick-links-move-primary";
+    create.textContent = "Create folder";
+    actions.append(cancelCreate, create);
+    form.append(field, actions);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const name = input.value.trim().slice(0, 50);
+      if (!name) {
+        input.focus();
+        return;
+      }
+      const links = [...(store.getState().links || [])];
+      const parentId = item.parentId || null;
+      const destinationDepth = parentId ? getFolderDepth(parentId, links) : 0;
+      const movingSubtreeDepth = item.isFolder
+        ? getSubtreeFolderDepth(itemId, links)
+        : 0;
+      if (destinationDepth + 1 + movingSubtreeDepth > 3) {
+        notice("This folder would exceed the maximum folder depth of 3.");
+        return;
+      }
+      const folder = {
+        id: generateId(),
+        name,
+        isFolder: true,
+        parentId,
+      };
+      links.push(folder);
+      await store.setState({ links });
+      showDestinations();
+      showPositions(folder.id, folder.name);
+    });
+    list.appendChild(form);
+    input.focus();
+  }
+  function showDestinations() {
+    list.replaceChildren();
+    description.textContent = "Choose a destination folder or the dashboard.";
+    choice("Dashboard", null);
+    const createFolder = document.createElement("button");
+    createFolder.type = "button";
+    createFolder.className = "quick-links-move-create-trigger";
+    createFolder.textContent = "+  New folder";
+    createFolder.addEventListener("click", showCreateFolderForm);
+    list.appendChild(createFolder);
+    const links = store.getState().links || [];
+    links
+      .filter(
+        (link) =>
+          link.isFolder &&
+          link.id !== itemId &&
+          !isDescendant(link.id, itemId, links),
+      )
+      .forEach((folder) => choice(folder.name, folder.id));
+  }
+  function showPositions(parentId, destinationName) {
+    list.replaceChildren();
+    description.textContent =
+      "Choose where to place it in " + destinationName + ".";
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "quick-links-move-back";
+    back.textContent = "← Choose another destination";
+    back.addEventListener("click", showDestinations);
+    list.appendChild(back);
+    const links = store.getState().links || [];
+    if (parentId && isDescendant(parentId, itemId, links))
+      return notice(
+        "A folder cannot be moved into itself or one of its subfolders.",
+      );
+    const destinationDepth = parentId ? getFolderDepth(parentId, links) : 0;
+    const subtreeDepth = item.isFolder
+      ? getSubtreeFolderDepth(itemId, links)
+      : 0;
+    if (destinationDepth + subtreeDepth > 3)
+      return notice(
+        "This destination would exceed the maximum folder depth of 3.",
+      );
+    const siblings = links.filter(
+      (link) => (link.parentId || null) === parentId && link.id !== itemId,
+    );
+    const end = document.createElement("button");
+    end.type = "button";
+    end.className = "quick-links-move-choice";
+    end.textContent = "Move to end";
+    end.addEventListener("click", () => commitMove(parentId, null, "end"));
+    list.appendChild(end);
+    siblings.forEach((sibling) => {
+      const before = document.createElement("button");
+      before.type = "button";
+      before.className = "quick-links-move-choice";
+      before.textContent = "Place before “" + sibling.name + "”";
+      before.addEventListener("click", () =>
+        commitMove(parentId, sibling.id, "before"),
+      );
+      list.appendChild(before);
+      const after = document.createElement("button");
+      after.type = "button";
+      after.className = "quick-links-move-choice";
+      after.textContent = "Place after “" + sibling.name + "”";
+      after.addEventListener("click", () =>
+        commitMove(parentId, sibling.id, "after"),
+      );
+      list.appendChild(after);
+    });
+  }
+  async function commitMove(parentId, anchorId, placement) {
+    const links = [...(store.getState().links || [])];
+    const index = links.findIndex((link) => link.id === itemId);
+    if (index < 0) return close();
+    const moving = links[index];
+    if (parentId && isDescendant(parentId, moving.id, links))
+      return showToast(
+        "A folder cannot be moved into itself or one of its subfolders.",
+        "error",
+      );
+    const depth = parentId ? getFolderDepth(parentId, links) : 0;
+    const subtree = moving.isFolder
+      ? getSubtreeFolderDepth(moving.id, links)
+      : 0;
+    if (depth + subtree > 3)
+      return showToast("Folder depth limit reached (max 3 levels).", "error");
+    moving.parentId = parentId;
+    links.splice(index, 1);
+    let insertIndex = links.length;
+    if (anchorId) {
+      const anchorIndex = links.findIndex((link) => link.id === anchorId);
+      if (anchorIndex >= 0)
+        insertIndex = anchorIndex + (placement === "after" ? 1 : 0);
+    } else {
+      let last = -1;
+      links.forEach((link, i) => {
+        if ((link.parentId || null) === parentId) last = i;
+      });
+      insertIndex = last >= 0 ? last + 1 : links.length;
+    }
+    links.splice(insertIndex, 0, moving);
+    await store.setState({ links });
+    currentFolderId = parentId;
+    close();
+    render();
+    showToast("Moved successfully", "success");
+  }
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) close();
+  });
+  showDestinations();
+  const releaseFocus = focusDialog(
+    panel,
+    list.querySelector("button") || cancel,
+    close,
+  );
+}
+async function performDrop(state) {
+  const links = [...(store.getState().links || [])];
+  const draggedIndex = links.findIndex((link) => link.id === state.link.id);
+  if (draggedIndex < 0 || !state.target) return;
+  const dragged = links[draggedIndex];
+
+  let target = null;
+  let destinationParentId = null;
+  if (state.target.position === "root-end") {
+    destinationParentId = null;
+  } else if (state.target.position === "append") {
+    target = links.find((link) => link.id === state.target.id);
+    if (!target?.isFolder) return;
+    destinationParentId = target.id;
+  } else {
+    target = links.find((link) => link.id === state.target.id);
+    if (!target) return;
+    destinationParentId =
+      state.target.position === "inside"
+        ? target.isFolder
+          ? target.id
+          : currentFolderId
+        : target.parentId || null;
+  }
+
+  if (
+    destinationParentId &&
+    isDescendant(destinationParentId, dragged.id, links)
+  ) {
+    showToast(
+      "A folder cannot be moved into itself or one of its descendants.",
+      "error",
+    );
+    return;
+  }
+
+  // Validate the whole folder subtree, not just the folder being dragged.
+  const destinationDepth = destinationParentId
+    ? getFolderDepth(destinationParentId, links)
+    : 0;
+  const subtreeDepth = dragged.isFolder
+    ? getSubtreeFolderDepth(dragged.id, links)
+    : 0;
+  if (destinationDepth + subtreeDepth > 3) {
+    showToast("Folder depth limit reached (max 3 levels).", "error");
+    return;
+  }
+
+  if (state.target.position === "root-end") {
+    dragged.parentId = null;
+    links.splice(draggedIndex, 1);
+    links.push(dragged);
+  } else if (
+    state.target.position === "inside" ||
+    state.target.position === "append"
+  ) {
+    if (!destinationParentId) return;
+    dragged.parentId = destinationParentId;
+    links.splice(draggedIndex, 1);
+    const folderChildren = links.filter(
+      (link) => (link.parentId || null) === destinationParentId,
+    );
+    const lastChild = folderChildren[folderChildren.length - 1];
+    const insertIndex = lastChild ? links.indexOf(lastChild) + 1 : links.length;
+    links.splice(insertIndex, 0, dragged);
+  } else {
+    dragged.parentId = destinationParentId;
+    links.splice(draggedIndex, 1);
+    const newTargetIndex = links.findIndex((link) => link.id === target.id);
+    if (newTargetIndex < 0) return;
+    links.splice(
+      state.target.position === "before" ? newTargetIndex : newTargetIndex + 1,
+      0,
+      dragged,
+    );
+  }
+
+  await store.setState({ links });
+  // Make a successful folder drop immediately visible instead of leaving the
+  // moved item hidden inside a folder that is still closed.
+  if (state.target.position === "inside" && destinationParentId) {
+    currentFolderId = destinationParentId;
+  }
+  render();
+}
+document
+  .getElementById("rootBtn")
+  .addEventListener("click", () => navigate(null));
+document.getElementById("cancelEditBtn").addEventListener("click", closeEditor);
+document.getElementById("saveLinkBtn").addEventListener("click", saveEditor);
+editor.addEventListener("click", (event) => {
+  if (event.target === editor) closeEditor();
+});
+function closeDesktopActionMenus() {
   document
-    .querySelectorAll(".engine-selection-list, .settings-search-results")
-    .forEach(addVerticalScrollControls);
+    .querySelectorAll(".quick-link-desktop-action-menu")
+    .forEach((menu) => {
+      menu.hidden = true;
+      const card = menu._ownerCard || menu.closest(".quick-link-card");
+      const trigger =
+        menu._triggerButton ||
+        menu
+          .closest(".quick-link-actions")
+          ?.querySelector(".quick-link-desktop-menu-button");
+      card?.classList.remove("desktop-menu-open");
+      trigger?.setAttribute("aria-expanded", "false");
+      const ownerActions =
+        menu._ownerActions || card?.querySelector(".quick-link-actions");
+      if (ownerActions && menu.parentElement !== ownerActions)
+        ownerActions.appendChild(menu);
+    });
+}
+function closeMobileActionMenus() {
+  document.querySelectorAll(".quick-link-action-menu").forEach((menu) => {
+    menu.hidden = true;
+    const card = menu._ownerCard || menu.closest(".quick-link-card");
+    card?.classList.remove("menu-open");
+    card
+      ?.querySelector(".quick-link-mobile-menu")
+      ?.setAttribute("aria-expanded", "false");
+    if (card && menu.parentElement !== card) card.appendChild(menu);
+  });
+}
+document.addEventListener(
+  "click",
+  (event) => {
+    if (
+      !event.target.closest(".quick-link-mobile-menu, .quick-link-action-menu")
+    )
+      closeMobileActionMenus();
+    if (
+      !event.target.closest(
+        ".quick-link-desktop-menu-button, .quick-link-desktop-action-menu",
+      )
+    )
+      closeDesktopActionMenus();
+  },
+  true,
+);
+window.addEventListener("resize", closeMobileActionMenus);
+window.addEventListener("resize", closeDesktopActionMenus);
+window.addEventListener("scroll", closeMobileActionMenus, true);
+window.addEventListener("scroll", closeDesktopActionMenus, true);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    if (!editor.classList.contains("hidden")) closeEditor();
+    closeMobileActionMenus();
+    closeDesktopActionMenus();
+  }
+});
 
-  const overlay = document.getElementById("bgOverlay");
-  overlay?.classList.remove("bg-overlay-active");
+installQuickLinksDragEngine({
+  grid,
+  getCurrentFolderId: () => currentFolderId,
+  getLinks: () => store.getState().links || [],
+  onDrop: performDrop,
+});
 
-  updateFromHash();
-  window.addEventListener("hashchange", updateFromHash);
+await store.init();
+await loadSettings();
+document.body.classList.add("quick-links-body");
+new CustomCursorEngine();
+await new Promise((resolve) => requestAnimationFrame(resolve));
+render();
+
+const focusUrl = new URL(window.location.href);
+const focusId = focusUrl.searchParams.get("focus");
+if (focusId) {
+  // Consume the handoff so refreshing the manager does not reapply the highlight.
+  focusUrl.searchParams.delete("focus");
+  window.history.replaceState({}, "", focusUrl);
+
+  const targetLink = (store.getState().links || []).find(
+    (link) => link.id === focusId,
+  );
+  if (targetLink) {
+    currentFolderId = targetLink.parentId || null;
+    render();
+
+    const targetCard = [...grid.querySelectorAll(".quick-link-card")].find(
+      (card) => card.dataset.id === focusId,
+    );
+    if (targetCard) {
+      targetCard.classList.add("context-target-highlight");
+      targetCard.scrollIntoView({
+        behavior: scrollBehavior(),
+        block: "center",
+      });
+
+      const clearHighlight = () => {
+        targetCard.classList.remove("context-target-highlight");
+        document.removeEventListener(
+          "pointerdown",
+          handleOutsidePointerDown,
+          true,
+        );
+      };
+      const handleOutsidePointerDown = (event) => {
+        if (!targetCard.contains(event.target)) clearHighlight();
+      };
+
+      document.addEventListener("pointerdown", handleOutsidePointerDown, true);
+      window.setTimeout(clearHighlight, 1800);
+
+      requestAnimationFrame(() => {
+        targetCard.querySelector(".quick-link-desktop-menu-button")?.click();
+      });
+    }
+  }
+}
+
+store.subscribe((previous, current) => {
+  if (previous.links !== current.links) render();
 });
