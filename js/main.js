@@ -1,4 +1,4 @@
-import { store, DEFAULT_LINKS, DEFAULT_SETTINGS } from "./store.js";
+import { store, DEFAULT_LINKS } from "./store.js";
 import { debounce, sanitizeUrl, scrollBehavior } from "./utils.js";
 import { backupData, restoreData, clearBgFromDB } from "./storage.js";
 import {
@@ -30,7 +30,7 @@ import {
   navigateToFolder,
   addFolder,
 } from "./links.js";
-import { CustomCursorEngine } from "./cursor.js";
+import { initCustomScrollbars } from "./custom-scrollbar.js";
 
 function syncExpressiveSlider(input) {
   const container = input.closest(".slider");
@@ -122,7 +122,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   updateClock();
   setInterval(updateClock, 1000);
-  new CustomCursorEngine();
+  initCustomScrollbars();
 
   store.subscribe((prevState, currentState) => {
     const linksChanged = prevState.links !== currentState.links;
@@ -430,16 +430,6 @@ function bindStaticEvents() {
   const openNewTabToggle = document.getElementById("openNewTabToggle");
   if (openNewTabToggle)
     openNewTabToggle.addEventListener("change", () => autoSaveSettings());
-
-  const customCursorToggle = document.getElementById("customCursorToggle");
-  if (customCursorToggle) {
-    customCursorToggle.addEventListener("change", () => {
-      autoSaveSettings();
-      if (window.customCursorInstance) {
-        window.customCursorInstance.toggleEnabled(customCursorToggle.checked);
-      }
-    });
-  }
 
   const shadowSlider = document.getElementById("shadowSlider");
   const shadowInputNumber = document.getElementById("shadowInputNumber");
@@ -934,7 +924,6 @@ function bindStaticEvents() {
             historyEnabled: true,
             showTitles: false,
             forceDesktop: false,
-            customCursorEnabled: DEFAULT_SETTINGS.customCursorEnabled,
             backgroundImage: null,
             shadowIntensity: 100,
             showAllSearchControls: true,

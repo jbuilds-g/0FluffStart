@@ -69,7 +69,6 @@
 | **Base64 JSON Serialization** | Backup and restore pipeline converting binary background files stored in IndexedDB into portable Base64 strings inside exported `.json` files.                                              |
 | **Fluid Theme Presets**       | 15+ built-in aesthetic themes (OLED Dark, True Black AMOLED, Material You, Cyberpunk, Nord Frost, Dracula, Rose Pine, Sunset Drive, Paper & Ink, etc.) with GPU-accelerated hover dynamics. |
 | **Shadow Intensity Control**  | Global CSS variable slider (`--shadow-intensity`) providing real-time depth control over shadows on cards, search bars, modals, and quick link icons.                                       |
-| **Vector Custom Cursor**      | Theme-adaptive SVG cursor engine featuring custom hover expansion and drag-state feedback.                                                                                                  |
 
 </details>
 <details>
@@ -198,7 +197,7 @@ Data is stored locally in `localStorage` and `IndexedDB`. Local background image
 ├── css/                         # Modular CSS architecture
 │   ├── base.css                # Base styles and global element defaults
 │   ├── core.css                # Core application component styles
-│   ├── cursor.css               # Custom cursor styling and states
+│   ├── custom-scrollbar.css     # Desktop custom scrollbar styling
 │   ├── layout.css               # Dashboard and responsive layout styles
 │   ├── links.css                # Quick link and folder styling
 │   ├── mobile.css               # Mobile-specific responsive styles
@@ -211,7 +210,7 @@ Data is stored locally in `localStorage` and `IndexedDB`. Local background image
 │   └── variables.css             # Global CSS custom properties and tokens
 ├── js/                          # Modular ES application architecture
 │   ├── main.js                 # App entry point & event initialization
-│   ├── cursor.js               # Theme-adaptive custom vector cursor
+│   ├── custom-scrollbar.js     # Desktop custom scrollbar manager
 │   ├── links.js                # Link management & drag-and-drop tree engine
 │   ├── material-you-engine.js  # Dynamic Monet HSL color extractor
 │   ├── restore-point.js        # Local previous-restore state handling

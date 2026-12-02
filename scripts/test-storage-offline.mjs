@@ -24,6 +24,8 @@ globalThis.localStorage = {
   removeItem: (key) => disk.delete(key),
 };
 
+disk.set("0fluff_settings", JSON.stringify({ theme: "light", customCursorEnabled: true }));
+
 const tabs = await Promise.all(
   ["a", "b"].map(async (id) => {
     const { store } = await import("../js/store.js?" + id);
@@ -31,6 +33,15 @@ const tabs = await Promise.all(
     return store;
   }),
 );
+for (const tab of tabs) {
+  assert.equal(tab.getState().settings.theme, "light");
+  assert.equal(Object.hasOwn(tab.getState().settings, "customCursorEnabled"), false);
+}
+assert.equal(Object.hasOwn(JSON.parse(disk.get("0fluff_settings")), "customCursorEnabled"), false);
+await tabs[0].setState({ settings: { theme: "dark", customCursorEnabled: true } });
+assert.deepEqual(tabs[0].getState().settings, { theme: "dark" });
+assert.deepEqual(JSON.parse(disk.get("0fluff_settings")), { theme: "dark" });
+
 const add = (tab, id) =>
   tab.setState({
     links: [

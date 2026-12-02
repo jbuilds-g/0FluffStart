@@ -1,5 +1,5 @@
 import { customConfirm, loadSettings, showToast } from "./ui.js";
-import { CustomCursorEngine } from "./cursor.js";
+import { initCustomScrollbars } from "./custom-scrollbar.js";
 import { store } from "./store.js";
 import { generateId, scrollBehavior, focusDialog } from "./utils.js";
 import { getFolderDepth } from "./links.js";
@@ -854,7 +854,7 @@ installQuickLinksDragEngine({
 await store.init();
 await loadSettings();
 document.body.classList.add("quick-links-body");
-new CustomCursorEngine();
+initCustomScrollbars();
 await new Promise((resolve) => requestAnimationFrame(resolve));
 render();
 

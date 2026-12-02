@@ -1,4 +1,4 @@
-const CACHE_NAME = "0fluffstart-cache-v2.0.48";
+const CACHE_NAME = "0fluffstart-cache-v2.0.48-1";
 
 const CORE_APP_SHELL = [
   "./",
@@ -12,7 +12,7 @@ const CORE_APP_SHELL = [
   "./css/page-navigation.css",
   "./css/expressive-controls.css",
   "./css/base.css",
-  "./css/cursor.css",
+  "./css/custom-scrollbar.css",
   "./css/layout.css",
   "./css/links.css",
   "./css/mobile.css",
@@ -71,7 +71,6 @@ const CORE_APP_SHELL = [
   "./js/restore-point.js",
   "./js/settings-search.js",
   "./js/quick-links-drag.js",
-  "./js/cursor.js",
   "./js/custom-scrollbar.js",
   "./js/material-you-engine.js",
   "./js/utils.js",

@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, store } from "./store.js";
+import { store } from "./store.js";
 import { sanitizeUrl, focusDialog } from "./utils.js";
 import { saveBgToDB, getBgFromDB, clearBgFromDB } from "./storage.js";
 import { MaterialYouEngine } from "./material-you-engine.js";
@@ -537,12 +537,6 @@ const SETTINGS_MAP = [
     defaultVal: false,
   },
   {
-    key: "customCursorEnabled",
-    id: "customCursorToggle",
-    type: "checkbox",
-    defaultVal: DEFAULT_SETTINGS.customCursorEnabled,
-  },
-  {
     key: "openInNewTab",
     id: "openNewTabToggle",
     type: "checkbox",
@@ -861,12 +855,6 @@ export async function autoSaveSettings(updates = null) {
   await materialYouEngine.triggerMaterialYou(newSettings, getBgFromDB);
   updateSuggestSettingsVisibility();
   renderEngineSelectionList();
-
-  if (window.customCursorInstance) {
-    window.customCursorInstance.toggleEnabled(
-      newSettings.customCursorEnabled === true,
-    );
-  }
 }
 
 export function updateSuggestSettingsVisibility() {
@@ -1098,12 +1086,6 @@ export async function loadSettings() {
   renderEngineSelectionList();
   materialYouEngine.triggerMaterialYou(settings, getBgFromDB);
   updateSuggestSettingsVisibility();
-
-  if (window.customCursorInstance) {
-    window.customCursorInstance.toggleEnabled(
-      settings.customCursorEnabled === true,
-    );
-  }
 }
 
 export function customConfirm(message, title = "Are you sure?") {

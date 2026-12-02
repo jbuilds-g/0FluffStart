@@ -20,7 +20,6 @@ export const DEFAULT_SETTINGS = {
   historyEnabled: true,
   showTitles: false,
   forceDesktop: false,
-  customCursorEnabled: false,
   backgroundImage: null,
   shadowIntensity: 100,
 };
@@ -138,6 +137,15 @@ async function loadInitialState() {
   let settings = settingsRaw
     ? { ...DEFAULT_SETTINGS, ...settingsRaw }
     : { ...DEFAULT_SETTINGS };
+  // Retire the old cursor preference without changing other settings.
+  if (Object.hasOwn(settings, "customCursorEnabled")) {
+    delete settings.customCursorEnabled;
+    try {
+      await saveEntries([["0fluff_settings", settings]]);
+    } catch (error) {
+      console.warn("Could not persist retired setting cleanup:", error);
+    }
+  }
   let searchHistory = (await loadFromStorage("0fluff_history")) || [];
   let expandedFolderIds =
     (await loadFromStorage("0fluff_expanded_folders")) || [];
@@ -306,7 +314,13 @@ export const store = {
    */
   setState(update) {
     const prevState = state;
-    const nextState = typeof update === "function" ? update(prevState) : update;
+    let nextState = typeof update === "function" ? update(prevState) : update;
+    // Older backups and restore points can still contain this retired setting.
+    if (nextState.settings && Object.hasOwn(nextState.settings, "customCursorEnabled")) {
+      const settings = { ...nextState.settings };
+      delete settings.customCursorEnabled;
+      nextState = { ...nextState, settings };
+    }
 
     const keys = Object.keys(storageKeys).filter((key) => key in nextState);
     if (!keys.length) {

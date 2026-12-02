@@ -417,7 +417,6 @@ export class CustomScrollbarManager {
 
     thumb.setPointerCapture?.(event.pointerId);
     event.preventDefault();
-    window.customCursorInstance?.setDragState(true);
   }
 
   onPointerMove(event) {
@@ -450,7 +449,6 @@ export class CustomScrollbarManager {
     if (!this.drag || event.pointerId !== this.drag.pointerId) return;
     this.drag.thumb.releasePointerCapture?.(event.pointerId);
     this.drag = null;
-    window.customCursorInstance?.setDragState(false);
   }
 
   updateAll() {
@@ -473,4 +471,12 @@ export class CustomScrollbarManager {
     }
     this.entries.clear();
   }
+}
+
+let scrollbarManager;
+
+export function initCustomScrollbars() {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  scrollbarManager ??= new CustomScrollbarManager();
+  scrollbarManager.setEnabled(true);
 }

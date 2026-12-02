@@ -685,7 +685,6 @@ export function installQuickLinksDragEngine({
       activeSession.preview = createPreview(card, rect);
       card.classList.add("is-drag-source");
       card.classList.remove("is-long-pressing");
-      window.customCursorInstance?.setDragState(true);
       updatePreview(activeSession, {
         clientX: activeSession.lastX,
         clientY: activeSession.lastY,
