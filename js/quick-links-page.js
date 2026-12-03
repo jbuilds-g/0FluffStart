@@ -77,6 +77,7 @@ function renderBreadcrumbs() {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = folder.name;
+    button.dataset.folderId = folder.id;
     button.disabled = index === chain.length - 1;
     button.addEventListener("click", () => {
       if (!button.disabled) navigate(folder.id);
@@ -836,11 +837,44 @@ window.addEventListener("resize", closeMobileActionMenus);
 window.addEventListener("resize", closeDesktopActionMenus);
 window.addEventListener("scroll", closeMobileActionMenus, true);
 window.addEventListener("scroll", closeDesktopActionMenus, true);
-document.addEventListener("keydown", (event) => {
+document.addEventListener("keydown", async (event) => {
   if (event.key === "Escape") {
     if (!editor.classList.contains("hidden")) closeEditor();
     closeMobileActionMenus();
     closeDesktopActionMenus();
+    return;
+  }
+
+  if (
+    event.altKey &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)
+  ) {
+    const card = document.activeElement?.closest?.(".quick-link-card");
+    if (!card || !grid.contains(card)) return;
+    const itemId = card.dataset.id;
+    const siblings = childrenOf(currentFolderId);
+    const index = siblings.findIndex((item) => item.id === itemId);
+    if (index < 0) return;
+
+    const delta =
+      event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+    const targetItem = siblings[index + delta];
+    if (!targetItem) return;
+
+    event.preventDefault();
+    await performDrop({
+      link: { id: itemId },
+      target: {
+        id: targetItem.id,
+        position: delta < 0 ? "before" : "after",
+      },
+    });
+    const movedCard = grid.querySelector(
+      `.quick-link-card[data-id="${CSS.escape(itemId)}"]`,
+    );
+    (movedCard?.querySelector("button, a") || movedCard)?.focus?.();
   }
 });
 

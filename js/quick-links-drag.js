@@ -29,6 +29,11 @@ export function installQuickLinksDragEngine({
     grid.querySelectorAll(cardSelector).forEach((card) => {
       card.classList.remove(...visualClasses);
     });
+    document
+      .querySelectorAll("#rootBtn, #breadcrumbs button")
+      .forEach((button) => {
+        button.classList.remove("drag-breadcrumb-target");
+      });
     if (activeSession?.dropSlot) {
       activeSession.dropSlot.remove();
       activeSession.dropSlot = null;
@@ -187,7 +192,51 @@ export function installQuickLinksDragEngine({
     return rows;
   }
 
+  function resolveBreadcrumbTarget(x, y) {
+    const folderId = getCurrentFolderId();
+    if (!folderId) return null;
+
+    const rootBtn = document.getElementById("rootBtn");
+    if (rootBtn) {
+      const rect = rootBtn.getBoundingClientRect();
+      if (
+        x >= rect.left &&
+        x <= rect.right &&
+        y >= rect.top &&
+        y <= rect.bottom
+      ) {
+        return {
+          target: { id: null, position: "root-end" },
+          feedbackBreadcrumb: rootBtn,
+        };
+      }
+    }
+
+    const breadcrumbButtons = document.querySelectorAll(
+      "#breadcrumbs button[data-folder-id]:not(:disabled)",
+    );
+    for (const button of breadcrumbButtons) {
+      const rect = button.getBoundingClientRect();
+      if (
+        x >= rect.left &&
+        x <= rect.right &&
+        y >= rect.top &&
+        y <= rect.bottom
+      ) {
+        return {
+          target: { id: button.dataset.folderId, position: "append" },
+          feedbackBreadcrumb: button,
+        };
+      }
+    }
+
+    return null;
+  }
+
   function resolveTarget(x, y, activeSession) {
+    const breadcrumbMatch = resolveBreadcrumbTarget(x, y);
+    if (breadcrumbMatch) return breadcrumbMatch;
+
     const cards = [...grid.querySelectorAll(cardSelector)]
       .filter((card) => card !== activeSession.source && card.isConnected)
       .map((card) => ({
@@ -290,6 +339,12 @@ export function installQuickLinksDragEngine({
     }
 
     if (nextRow) {
+      if (y >= row.top && y <= row.bottom && x >= last.rect.left + last.rect.width / 2) {
+        return {
+          target: { id: last.id, position: "after" },
+          feedbackCard: last.card,
+        };
+      }
       const nextFirst = nextRow.entries[0];
       return {
         target: { id: nextFirst.id, position: "before" },
@@ -308,6 +363,9 @@ export function installQuickLinksDragEngine({
   // Mobile uses row-major grid ordering and never inserts a live placeholder
   // into the grid while measuring targets. This keeps touch targeting stable.
   function resolveMobileTarget(x, y, activeSession) {
+    const breadcrumbMatch = resolveBreadcrumbTarget(x, y);
+    if (breadcrumbMatch) return breadcrumbMatch;
+
     // Keep the source in the geometry as an empty grid cell. Excluding it
     // would collapse a two-column row to one entry and misread horizontal drags.
     const allCards = [...grid.querySelectorAll(cardSelector)]
@@ -447,7 +505,11 @@ export function installQuickLinksDragEngine({
     removeFeedback(activeSession);
     if (!resolved?.target) return;
 
-    const { target, feedbackCard } = resolved;
+    const { target, feedbackCard, feedbackBreadcrumb } = resolved;
+    if (feedbackBreadcrumb) {
+      feedbackBreadcrumb.classList.add("drag-breadcrumb-target");
+      return;
+    }
 
     // Resolve the proposed insertion index against the current DOM order.
     // Since the source stays in the grid as a faded placeholder, inserting
@@ -657,7 +719,7 @@ export function installQuickLinksDragEngine({
       lastY: event.clientY,
       offsetX: isTouch ? rect.width / 2 : event.clientX - rect.left,
       offsetY: isTouch
-        ? Math.min(24, rect.height / 3)
+        ? Math.min(24, rect.height / 3) + 28
         : event.clientY - rect.top,
       started: false,
       scrolling: false,
@@ -681,8 +743,19 @@ export function installQuickLinksDragEngine({
         return;
       activeSession.longPressTimer = 0;
       activeSession.started = true;
+      if (isTouch) {
+        navigator.vibrate?.(12);
+        try {
+          card.setPointerCapture?.(activeSession.pointerId);
+        } catch {
+          // Window-level listeners still receive normal pointer events.
+        }
+      }
       grid.classList.add("quick-links-grid-drag-active");
       activeSession.preview = createPreview(card, rect);
+      if (isTouch && activeSession.preview) {
+        activeSession.preview.classList.add("is-touch-preview");
+      }
       card.classList.add("is-drag-source");
       card.classList.remove("is-long-pressing");
       updatePreview(activeSession, {
@@ -691,10 +764,12 @@ export function installQuickLinksDragEngine({
       });
     };
 
-    try {
-      card.setPointerCapture?.(event.pointerId);
-    } catch {
-      // Window-level listeners still receive normal pointer events.
+    if (!isTouch) {
+      try {
+        card.setPointerCapture?.(event.pointerId);
+      } catch {
+        // Window-level listeners still receive normal pointer events.
+      }
     }
 
     activeSession.onMove = (moveEvent) => {
@@ -704,7 +779,6 @@ export function installQuickLinksDragEngine({
         moveEvent.pointerId !== activeSession.pointerId
       )
         return;
-      const previousY = activeSession.lastY;
       activeSession.lastX = moveEvent.clientX;
       activeSession.lastY = moveEvent.clientY;
       const distance = Math.hypot(
@@ -721,9 +795,6 @@ export function installQuickLinksDragEngine({
       }
 
       if (activeSession.scrolling) {
-        const deltaY = previousY - moveEvent.clientY;
-        if (deltaY) window.scrollBy(0, deltaY);
-        moveEvent.preventDefault();
         return;
       }
 
@@ -803,7 +874,7 @@ export function installQuickLinksDragEngine({
 
     if (isTouch) {
       card.classList.add("is-long-pressing");
-      activeSession.longPressTimer = window.setTimeout(startDrag, 420);
+      activeSession.longPressTimer = window.setTimeout(startDrag, 280);
     }
   }
 
