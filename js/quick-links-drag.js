@@ -1,11 +1,4 @@
-/**
- * Quick Links drag engine.
- *
- * Desktop keeps its existing insertion-slot behavior. Touch dragging uses a
- * separate row-aware resolver and overlay feedback so the mobile grid does not
- * reflow while the pointer is being measured.
- */
-
+/** Quick Links pointer-based sorting and folder drops. */
 export function installQuickLinksDragEngine({
   grid,
   getCurrentFolderId,
@@ -35,6 +28,7 @@ export function installQuickLinksDragEngine({
         button.classList.remove("drag-breadcrumb-target");
       });
     if (activeSession?.dropSlot) {
+      activeSession.source.classList.remove("has-drop-slot");
       activeSession.dropSlot.remove();
       activeSession.dropSlot = null;
     }
@@ -102,6 +96,7 @@ export function installQuickLinksDragEngine({
     } else {
       feedbackCard.after(slot);
     }
+    activeSession.source.classList.add("has-drop-slot");
     activeSession.dropSlot = slot;
     animateGridReflow(beforeRects, activeSession);
 
@@ -233,9 +228,23 @@ export function installQuickLinksDragEngine({
     return null;
   }
 
+  function resolveBoundary(x, y, activeSession) {
+    const breadcrumb = resolveBreadcrumbTarget(x, y);
+    if (breadcrumb) return breadcrumb;
+    const bounds = grid.getBoundingClientRect();
+    if (x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom) {
+      return { target: null };
+    }
+    const slot = activeSession.dropSlot?.getBoundingClientRect();
+    if (slot && x >= slot.left && x <= slot.right && y >= slot.top && y <= slot.bottom) {
+      return { target: activeSession.renderedFeedbackTarget };
+    }
+    return null;
+  }
+
   function resolveTarget(x, y, activeSession) {
-    const breadcrumbMatch = resolveBreadcrumbTarget(x, y);
-    if (breadcrumbMatch) return breadcrumbMatch;
+    const boundary = resolveBoundary(x, y, activeSession);
+    if (boundary) return boundary;
 
     const cards = [...grid.querySelectorAll(cardSelector)]
       .filter((card) => card !== activeSession.source && card.isConnected)
@@ -360,16 +369,14 @@ export function installQuickLinksDragEngine({
     };
   }
 
-  // Mobile uses row-major grid ordering and never inserts a live placeholder
-  // into the grid while measuring targets. This keeps touch targeting stable.
+  // Resolve touch placement in row-major order.
   function resolveMobileTarget(x, y, activeSession) {
-    const breadcrumbMatch = resolveBreadcrumbTarget(x, y);
-    if (breadcrumbMatch) return breadcrumbMatch;
+    const boundary = resolveBoundary(x, y, activeSession);
+    if (boundary) return boundary;
 
-    // Keep the source in the geometry as an empty grid cell. Excluding it
-    // would collapse a two-column row to one entry and misread horizontal drags.
+    // Measure the source only while it still occupies a grid cell.
     const allCards = [...grid.querySelectorAll(cardSelector)]
-      .filter((card) => card.isConnected)
+      .filter((card) => card.isConnected && !(activeSession.dropSlot && card === activeSession.source))
       .map((card) => ({
         card,
         id: card.dataset.id,
@@ -827,10 +834,12 @@ export function installQuickLinksDragEngine({
         return;
       let target = null;
       if (activeSession.started) {
-        const resolved = isTouch
-          ? resolveMobileTarget(upEvent.clientX, upEvent.clientY, activeSession)
-          : resolveTarget(upEvent.clientX, upEvent.clientY, activeSession);
-        target = resolved?.target || null;
+        if (upEvent.clientX === activeSession.lastX && upEvent.clientY === activeSession.lastY) {
+          target = activeSession.resolved;
+        } else {
+          const resolve = isTouch ? resolveMobileTarget : resolveTarget;
+          target = resolve(upEvent.clientX, upEvent.clientY, activeSession)?.target || null;
+        }
       }
       const draggedId = card.dataset.id;
       const shouldDrop = activeSession.started && target;
@@ -878,9 +887,18 @@ export function installQuickLinksDragEngine({
     }
   }
 
+  // Leave quick swipes to the browser. A held tile owns subsequent touch moves.
+  function onTouchMove(event) {
+    if (session?.started && session.pointerType === "touch" && event.cancelable) {
+      event.preventDefault();
+    }
+  }
+
+  grid.addEventListener("touchmove", onTouchMove, { passive: false });
   grid.addEventListener("pointerdown", onPointerDown);
 
   return () => {
+    grid.removeEventListener("touchmove", onTouchMove);
     grid.removeEventListener("pointerdown", onPointerDown);
     if (session) cleanup(session);
   };

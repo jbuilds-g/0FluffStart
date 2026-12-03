@@ -3,7 +3,7 @@ import { initCustomScrollbars } from "./custom-scrollbar.js";
 import { store } from "./store.js";
 import { generateId, scrollBehavior, focusDialog } from "./utils.js";
 import { getFolderDepth } from "./links.js";
-import { installQuickLinksDragEngine } from "./quick-links-drag.js?v=17";
+import { installQuickLinksDragEngine } from "./quick-links-drag.js?v=18";
 
 const grid = document.getElementById("quickLinksGrid");
 const emptyState = document.getElementById("emptyState");

@@ -213,6 +213,10 @@ body.quick-links-body .quick-links-page {
   transition: none !important;
   transform: none !important;
 }
+.quick-link-card.has-drop-slot {
+  position: absolute;
+  visibility: hidden;
+}
 .quick-link-drag-preview {
   position: fixed;
   z-index: 1100;
@@ -670,7 +674,7 @@ body.quick-links-body .quick-links-page {
     box-shadow: var(--shadow);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    touch-action: none;
+    touch-action: pan-y;
   }
   .quick-link-card,
   .quick-link-card * {
