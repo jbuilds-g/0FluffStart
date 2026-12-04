@@ -44,9 +44,12 @@ body.material-you .search-bar {
   padding: 0 10px 0 8px;
   box-shadow: var(--md-sys-elevation-level2-shadow);
   transition:
-    background-color 200ms var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1)),
-    border-color 200ms var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1)),
-    box-shadow 200ms var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1));
+    background-color 200ms
+      var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1)),
+    border-color 200ms
+      var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1)),
+    box-shadow 200ms
+      var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1));
 }
 
 body.material-you-natural .search-bar:focus-within {
@@ -84,7 +87,8 @@ body.material-you .engine-dropdown .engine-option {
   transition:
     background-color 180ms var(--md-sys-motion-effects-default, ease),
     color 180ms var(--md-sys-motion-effects-default, ease),
-    border-radius 260ms var(--md-sys-motion-spatial-fast, cubic-bezier(0.34, 1.56, 0.64, 1));
+    border-radius 260ms
+      var(--md-sys-motion-spatial-fast, cubic-bezier(0.34, 1.56, 0.64, 1));
 }
 
 body.material-you-natural .engine-dropdown .engine-option:hover {
@@ -119,8 +123,10 @@ body.material-you .search-icon {
   align-self: center;
   flex-shrink: 0;
   transition:
-    transform 260ms var(--md-sys-motion-spatial-fast, cubic-bezier(0.34, 1.56, 0.64, 1)),
-    border-radius 260ms var(--md-sys-motion-spatial-fast, cubic-bezier(0.34, 1.56, 0.64, 1)),
+    transform 260ms
+      var(--md-sys-motion-spatial-fast, cubic-bezier(0.34, 1.56, 0.64, 1)),
+    border-radius 260ms
+      var(--md-sys-motion-spatial-fast, cubic-bezier(0.34, 1.56, 0.64, 1)),
     background-color 180ms var(--md-sys-motion-effects-default, ease),
     color 180ms var(--md-sys-motion-effects-default, ease);
 }
@@ -151,7 +157,8 @@ body.material-you .quick-suggest-btn {
     background-color 180ms var(--md-sys-motion-effects-default, ease),
     color 180ms var(--md-sys-motion-effects-default, ease),
     opacity 180ms var(--md-sys-motion-effects-default, ease),
-    transform 240ms var(--md-sys-motion-spatial-fast, cubic-bezier(0.34, 1.56, 0.64, 1));
+    transform 240ms
+      var(--md-sys-motion-spatial-fast, cubic-bezier(0.34, 1.56, 0.64, 1));
 }
 
 body.material-you .quick-suggest-btn.active {
@@ -333,12 +340,17 @@ body.material-you .search-bar.segmented .engine-switcher {
   box-shadow: var(--md-sys-elevation-level2-shadow);
   padding-inline: 4px;
   transition:
-    border-radius 280ms var(--md-sys-motion-spatial-fast, cubic-bezier(0.34, 1.56, 0.64, 1)),
+    border-radius 280ms
+      var(--md-sys-motion-spatial-fast, cubic-bezier(0.34, 1.56, 0.64, 1)),
     background-color 180ms var(--md-sys-motion-effects-default, ease),
     border-color 180ms var(--md-sys-motion-effects-default, ease);
 }
 
-body.material-you .search-bar.segmented .engine-switcher > button:not(.hidden) + button:not(.hidden) {
+body.material-you
+  .search-bar.segmented
+  .engine-switcher
+  > button:not(.hidden)
+  + button:not(.hidden) {
   border-left-color: var(--md-sys-color-outline-variant, var(--border));
 }
 
@@ -349,12 +361,15 @@ body.material-you .search-bar.segmented #searchInput {
   box-shadow: var(--md-sys-elevation-level2-shadow);
   padding: 0 18px;
   transition:
-    border-radius 280ms var(--md-sys-motion-spatial-fast, cubic-bezier(0.34, 1.56, 0.64, 1)),
+    border-radius 280ms
+      var(--md-sys-motion-spatial-fast, cubic-bezier(0.34, 1.56, 0.64, 1)),
     background-color 180ms var(--md-sys-motion-effects-default, ease),
     border-color 180ms var(--md-sys-motion-effects-default, ease);
 }
 
-body.material-you .search-bar.segmented:has(.engine-switcher.hidden) #searchInput {
+body.material-you
+  .search-bar.segmented:has(.engine-switcher.hidden)
+  #searchInput {
   border-top-left-radius: 9999px;
   border-bottom-left-radius: 9999px;
 }

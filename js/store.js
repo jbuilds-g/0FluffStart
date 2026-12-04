@@ -311,7 +311,8 @@ function watchSettings() {
   } else {
     globalThis.window?.addEventListener("storage", (event) => {
       if (event.storageArea !== localStorage) return;
-      if (event.key === storageKeys.settings || event.key === null) refreshSettings();
+      if (event.key === storageKeys.settings || event.key === null)
+        refreshSettings();
     });
   }
   globalThis.window?.addEventListener("pageshow", (event) => {
@@ -357,7 +358,10 @@ export const store = {
     const prevState = state;
     let nextState = typeof update === "function" ? update(prevState) : update;
     // Older backups and restore points can still contain this retired setting.
-    if (nextState.settings && Object.hasOwn(nextState.settings, "customCursorEnabled")) {
+    if (
+      nextState.settings &&
+      Object.hasOwn(nextState.settings, "customCursorEnabled")
+    ) {
       const settings = { ...nextState.settings };
       delete settings.customCursorEnabled;
       nextState = { ...nextState, settings };

@@ -128,7 +128,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   initCustomScrollbars();
 
   store.subscribe((prevState, currentState) => {
-    if (prevState.settings.externalSuggest !== currentState.settings.externalSuggest) {
+    if (
+      prevState.settings.externalSuggest !==
+      currentState.settings.externalSuggest
+    ) {
       updateSuggestSettingsVisibility();
       if (!currentState.settings.externalSuggest) {
         cancelPendingSuggestions();
@@ -345,7 +348,8 @@ function bindStaticEvents() {
         settings: store.getState().settings || {},
         searchHistory: store.getState().searchHistory || [],
         inputEl: searchInput,
-        canFetchExternal: async () => (await readSavedSettings()).externalSuggest === true,
+        canFetchExternal: async () =>
+          (await readSavedSettings()).externalSuggest === true,
         containerEl: suggestionsContainer,
         selectSuggestionFn: selectSuggestion,
       });
@@ -523,13 +527,19 @@ function bindStaticEvents() {
     control.disabled = true;
     try {
       // Firefox needs the optional host permission request in the user gesture.
-      if (enabled && globalThis.browser?.permissions &&
-          browser.runtime.getManifest().optional_host_permissions) {
+      if (
+        enabled &&
+        globalThis.browser?.permissions &&
+        browser.runtime.getManifest().optional_host_permissions
+      ) {
         const granted = await browser.permissions.request({
           origins: ["https://0fluffstart-suggest-proxy.jbuilds.workers.dev/*"],
         });
         if (!granted) {
-          showToast("Permission required to enable live search suggestions.", "error");
+          showToast(
+            "Permission required to enable live search suggestions.",
+            "error",
+          );
           return;
         }
       }
@@ -852,7 +862,9 @@ function bindStaticEvents() {
 
   const grid = document.getElementById("linkGrid");
   if (grid) {
-    const previous = grid.parentElement.querySelector(".link-row-arrow.previous");
+    const previous = grid.parentElement.querySelector(
+      ".link-row-arrow.previous",
+    );
     const next = grid.parentElement.querySelector(".link-row-arrow.next");
     const updateEdges = () => {
       previous.hidden = grid.scrollLeft <= 1;
@@ -860,10 +872,11 @@ function bindStaticEvents() {
       grid.classList.toggle("fade-left", !previous.hidden);
       grid.classList.toggle("fade-right", !next.hidden);
     };
-    const scrollPage = (direction) => grid.scrollBy({
-      left: direction * Math.max(1, grid.clientWidth - 88),
-      behavior: scrollBehavior(),
-    });
+    const scrollPage = (direction) =>
+      grid.scrollBy({
+        left: direction * Math.max(1, grid.clientWidth - 88),
+        behavior: scrollBehavior(),
+      });
     previous.addEventListener("click", () => scrollPage(-1));
     next.addEventListener("click", () => scrollPage(1));
     grid.addEventListener("scroll", updateEdges, { passive: true });

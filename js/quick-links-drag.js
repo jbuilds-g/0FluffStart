@@ -232,11 +232,22 @@ export function installQuickLinksDragEngine({
     const breadcrumb = resolveBreadcrumbTarget(x, y);
     if (breadcrumb) return breadcrumb;
     const bounds = grid.getBoundingClientRect();
-    if (x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom) {
+    if (
+      x < bounds.left ||
+      x > bounds.right ||
+      y < bounds.top ||
+      y > bounds.bottom
+    ) {
       return { target: null };
     }
     const slot = activeSession.dropSlot?.getBoundingClientRect();
-    if (slot && x >= slot.left && x <= slot.right && y >= slot.top && y <= slot.bottom) {
+    if (
+      slot &&
+      x >= slot.left &&
+      x <= slot.right &&
+      y >= slot.top &&
+      y <= slot.bottom
+    ) {
       return { target: activeSession.renderedFeedbackTarget };
     }
     return null;
@@ -348,7 +359,11 @@ export function installQuickLinksDragEngine({
     }
 
     if (nextRow) {
-      if (y >= row.top && y <= row.bottom && x >= last.rect.left + last.rect.width / 2) {
+      if (
+        y >= row.top &&
+        y <= row.bottom &&
+        x >= last.rect.left + last.rect.width / 2
+      ) {
         return {
           target: { id: last.id, position: "after" },
           feedbackCard: last.card,
@@ -376,7 +391,11 @@ export function installQuickLinksDragEngine({
 
     // Measure the source only while it still occupies a grid cell.
     const allCards = [...grid.querySelectorAll(cardSelector)]
-      .filter((card) => card.isConnected && !(activeSession.dropSlot && card === activeSession.source))
+      .filter(
+        (card) =>
+          card.isConnected &&
+          !(activeSession.dropSlot && card === activeSession.source),
+      )
       .map((card) => ({
         card,
         id: card.dataset.id,
@@ -834,11 +853,16 @@ export function installQuickLinksDragEngine({
         return;
       let target = null;
       if (activeSession.started) {
-        if (upEvent.clientX === activeSession.lastX && upEvent.clientY === activeSession.lastY) {
+        if (
+          upEvent.clientX === activeSession.lastX &&
+          upEvent.clientY === activeSession.lastY
+        ) {
           target = activeSession.resolved;
         } else {
           const resolve = isTouch ? resolveMobileTarget : resolveTarget;
-          target = resolve(upEvent.clientX, upEvent.clientY, activeSession)?.target || null;
+          target =
+            resolve(upEvent.clientX, upEvent.clientY, activeSession)?.target ||
+            null;
         }
       }
       const draggedId = card.dataset.id;
@@ -889,7 +913,11 @@ export function installQuickLinksDragEngine({
 
   // Leave quick swipes to the browser. A held tile owns subsequent touch moves.
   function onTouchMove(event) {
-    if (session?.started && session.pointerType === "touch" && event.cancelable) {
+    if (
+      session?.started &&
+      session.pointerType === "touch" &&
+      event.cancelable
+    ) {
       event.preventDefault();
     }
   }

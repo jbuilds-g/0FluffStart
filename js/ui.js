@@ -270,7 +270,11 @@ export function initCustomSelects() {
     }
 
     const option = e.target.closest(".select-option");
-    if (option && selectContainer && option.getAttribute("aria-disabled") !== "true") {
+    if (
+      option &&
+      selectContainer &&
+      option.getAttribute("aria-disabled") !== "true"
+    ) {
       const value = option.dataset.value;
       const dropdown = selectContainer.querySelector(".select-dropdown");
       const currentTrigger = selectContainer.querySelector(".select-trigger");
@@ -758,11 +762,13 @@ export async function clearBackground() {
 function applyThemeClass(settings) {
   const previousTheme = document.body.dataset.themeClass;
   if (previousTheme) document.body.classList.remove(previousTheme);
-  const theme = settings.theme === "material-you" && settings.materialYouStyle === "natural"
-    ? "material-you-natural"
-    : typeof settings.theme === "string" && /^[a-z0-9-]+$/.test(settings.theme)
-      ? settings.theme
-      : "dark";
+  const theme =
+    settings.theme === "material-you" && settings.materialYouStyle === "natural"
+      ? "material-you-natural"
+      : typeof settings.theme === "string" &&
+          /^[a-z0-9-]+$/.test(settings.theme)
+        ? settings.theme
+        : "dark";
   document.body.classList.add(theme);
   document.body.dataset.themeClass = theme;
 }
@@ -925,7 +931,10 @@ export async function loadSettings(previous) {
   document.documentElement.style.setProperty("--shadow-factor", rawVal / 100);
   document.documentElement.classList.toggle("no-shadows", rawVal === 0);
   const numInputEl = document.getElementById("shadowInputNumber");
-  if (numInputEl && (!previous || previous.shadowIntensity !== settings.shadowIntensity))
+  if (
+    numInputEl &&
+    (!previous || previous.shadowIntensity !== settings.shadowIntensity)
+  )
     numInputEl.value = rawVal;
 
   applyClockStyle();

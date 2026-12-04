@@ -94,9 +94,15 @@ export function rgbToOklch(r, g, b) {
   const lg = srgbChannelToLinear(g);
   const lb = srgbChannelToLinear(b);
 
-  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
-  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
-  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+  const l = Math.cbrt(
+    0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb,
+  );
+  const m = Math.cbrt(
+    0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb,
+  );
+  const s = Math.cbrt(
+    0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb,
+  );
 
   const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
   const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
@@ -131,9 +137,7 @@ function oklchToLinearRgb(L, C, H) {
 function isInGamut({ r, g, b }) {
   const eps = -0.0005;
   const max = 1.0005;
-  return (
-    r >= eps && r <= max && g >= eps && g <= max && b >= eps && b <= max
-  );
+  return r >= eps && r <= max && g >= eps && g <= max && b >= eps && b <= max;
 }
 
 /**
@@ -171,8 +175,7 @@ export function oklchToHexInfo(L, C, H) {
     0.7152 * srgbChannelToLinear(g) +
     0.0722 * srgbChannelToLinear(b);
   const hex =
-    "#" +
-    [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+    "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
 
   return { hex, luminance };
 }
@@ -250,7 +253,10 @@ export function extractSeedsFromImageData(rgbaData) {
   }
 
   // Fallback for grayscale/monochrome wallpapers: neutral expressive slate
-  if (totalVisiblePixels === 0 || chromaticWeightTotal < totalVisiblePixels * 0.03) {
+  if (
+    totalVisiblePixels === 0 ||
+    chromaticWeightTotal < totalVisiblePixels * 0.03
+  ) {
     return {
       primaryHue: DEFAULT_HUE,
       secondaryHue: DEFAULT_HUE,
@@ -334,13 +340,19 @@ export function generateMaterialYouPalette(seeds = {}) {
   const tertiaryHue = normalizeHue(seeds.tertiaryHue ?? primaryHue + 68);
   const isNeutral = Boolean(seeds.isNeutral);
 
-  const chromaScale = isNeutral ? 0.18 : clamp((seeds.chroma ?? DEFAULT_CHROMA) / 0.13, 0.78, 1.22);
+  const chromaScale = isNeutral
+    ? 0.18
+    : clamp((seeds.chroma ?? DEFAULT_CHROMA) / 0.13, 0.78, 1.22);
 
   // Neutral / Surface tones softly tinted with primary hue
   const surfaceLowest = oklchToHexInfo(0.13, 0.011 * chromaScale, primaryHue);
   const surfaceLow = oklchToHexInfo(0.2, 0.016 * chromaScale, primaryHue);
   const surfaceBase = oklchToHexInfo(0.16, 0.014 * chromaScale, primaryHue);
-  const surfaceContainer = oklchToHexInfo(0.22, 0.019 * chromaScale, primaryHue);
+  const surfaceContainer = oklchToHexInfo(
+    0.22,
+    0.019 * chromaScale,
+    primaryHue,
+  );
   const surfaceHigh = oklchToHexInfo(0.255, 0.023 * chromaScale, primaryHue);
   const surfaceHighest = oklchToHexInfo(0.295, 0.027 * chromaScale, primaryHue);
 
@@ -701,7 +713,9 @@ export class MaterialYouEngine {
             "Unable to seek background video for color extraction:",
             error,
           );
-          const seeds = this._extractSeedsFromSource(this._sharedColorVideo) || {
+          const seeds = this._extractSeedsFromSource(
+            this._sharedColorVideo,
+          ) || {
             primaryHue: DEFAULT_HUE,
             chroma: DEFAULT_CHROMA,
           };

@@ -1330,7 +1330,10 @@ body.material-you .quick-links-editor-card {
 }
 /* Manager cards also use .link-item, so links.css supplies the dashboard icon morph.
    Keep the icon stationary while dragging or when reduced motion is requested. */
-body.material-you .quick-links-grid-drag-active .quick-link-card .link-icon-circle,
+body.material-you
+  .quick-links-grid-drag-active
+  .quick-link-card
+  .link-icon-circle,
 body.material-you .quick-link-drag-preview .link-icon-circle {
   transform: none;
   transition: none;

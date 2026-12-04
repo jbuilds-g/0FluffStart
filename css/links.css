@@ -218,7 +218,11 @@ body.material-you .link-icon-circle {
   border-radius: var(--md-sys-shape-corner-large, 16px);
   background-color: var(--md-sys-color-surface-container-high);
   border: 1px solid
-    color-mix(in srgb, var(--md-sys-color-outline-variant, var(--border)) 60%, transparent);
+    color-mix(
+      in srgb,
+      var(--md-sys-color-outline-variant, var(--border)) 60%,
+      transparent
+    );
   box-shadow: var(--md-sys-elevation-level1-shadow);
   transition:
     transform 320ms
@@ -395,8 +399,12 @@ body.material-you .link-edit-overlay {
   }
 }
 
-.dashboard-link-row { display: contents; }
-.link-row-arrow { display: none; }
+.dashboard-link-row {
+  display: contents;
+}
+.link-row-arrow {
+  display: none;
+}
 
 /* --- MOBILE HORIZONTAL TOUCH-SCROLLING GRID LOGIC --- */
 @media (max-width: 850px) and (pointer: coarse) {
@@ -425,8 +433,13 @@ body.material-you .link-edit-overlay {
     scroll-padding-inline: var(--mobile-spacing-x);
     scroll-snap-type: x proximity;
     scrollbar-width: none;
-    mask-image: linear-gradient(to right, var(--left-edge, black), black 44px,
-      black calc(100% - 44px), var(--right-edge, black));
+    mask-image: linear-gradient(
+      to right,
+      var(--left-edge, black),
+      black 44px,
+      black calc(100% - 44px),
+      var(--right-edge, black)
+    );
   }
   body:not(.force-desktop-mode) .dashboard-link-row {
     display: block;
@@ -434,8 +447,12 @@ body.material-you .link-edit-overlay {
     width: 100vw;
     margin: auto 0 54px calc(-1 * var(--mobile-spacing-x));
   }
-  .link-grid.fade-left { --left-edge: transparent; }
-  .link-grid.fade-right { --right-edge: transparent; }
+  .link-grid.fade-left {
+    --left-edge: transparent;
+  }
+  .link-grid.fade-right {
+    --right-edge: transparent;
+  }
   body:not(.force-desktop-mode) button.link-row-arrow:not([hidden]) {
     position: absolute;
     top: 50%;
@@ -545,7 +562,8 @@ body.material-you .link-edit-overlay {
         var(--md-sys-motion-spatial-default, cubic-bezier(0.34, 1.45, 0.64, 1)),
       background-color 220ms
         var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1)),
-      color 220ms var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1)),
+      color 220ms
+        var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1)),
       box-shadow 220ms
         var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1));
   }

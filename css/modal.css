@@ -80,7 +80,8 @@ body:is(.material-you, .material-you-natural) .settings-modal-scroll-anchor {
 
 body:is(.material-you, .material-you-natural) .modal-header .icon-btn:hover,
 body:is(.material-you, .material-you-natural) .header-actions .icon-btn:hover,
-body:is(.material-you, .material-you-natural) .settings-modal-scroll-anchor:hover {
+body:is(.material-you, .material-you-natural)
+  .settings-modal-scroll-anchor:hover {
   background-color: var(--card-hover);
   color: var(--text);
 }

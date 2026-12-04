@@ -1360,7 +1360,11 @@ body.material-you #data button.secondary:focus-visible {
 }
 .material-style-card:has([value="expressive"]) strong {
   font-weight: 700;
-  font-variation-settings: "wdth" 112, "slnt" -4, "GRAD" 80, "ROND" 100;
+  font-variation-settings:
+    "wdth" 112,
+    "slnt" -4,
+    "GRAD" 80,
+    "ROND" 100;
 }
 .material-style-card:has([value="expressive"]) .material-preview-search {
   border-color: var(--md-sys-color-outline-variant, var(--border));

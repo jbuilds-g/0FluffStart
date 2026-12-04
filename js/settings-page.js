@@ -523,19 +523,24 @@ document.addEventListener("DOMContentLoaded", async () => {
   const badge = document.getElementById("expressiveBetaBadge");
   const note = document.getElementById("expressiveBetaNote");
   const betaHelp = badge.parentElement;
-  const closeBetaNote = () => { note.hidden = true; };
+  const closeBetaNote = () => {
+    note.hidden = true;
+  };
 
   betaHelp.addEventListener("pointerenter", (event) => {
     if (event.pointerType === "mouse") note.hidden = false;
   });
   betaHelp.addEventListener("pointerleave", (event) => {
-    if (event.pointerType === "mouse" && !badge.matches(":focus-visible")) closeBetaNote();
+    if (event.pointerType === "mouse" && !badge.matches(":focus-visible"))
+      closeBetaNote();
   });
   badge.addEventListener("focus", () => {
     if (badge.matches(":focus-visible")) note.hidden = false;
   });
   badge.addEventListener("blur", closeBetaNote);
-  badge.addEventListener("click", () => { note.hidden = false; });
+  badge.addEventListener("click", () => {
+    note.hidden = false;
+  });
   document.addEventListener("pointerdown", (event) => {
     if (!note.hidden && !betaHelp.contains(event.target)) closeBetaNote();
   });

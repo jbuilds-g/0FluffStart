@@ -858,8 +858,7 @@ document.addEventListener("keydown", async (event) => {
     const index = siblings.findIndex((item) => item.id === itemId);
     if (index < 0) return;
 
-    const delta =
-      event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+    const delta = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
     const targetItem = siblings[index + delta];
     if (!targetItem) return;
 
