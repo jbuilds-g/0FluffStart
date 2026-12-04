@@ -42,6 +42,22 @@ await tabs[0].setState({ settings: { theme: "dark", customCursorEnabled: true } 
 assert.deepEqual(tabs[0].getState().settings, { theme: "dark" });
 assert.deepEqual(JSON.parse(disk.get("0fluff_settings")), { theme: "dark" });
 
+// A stale tab edits only its own fields, even before a storage event arrives.
+await Promise.all([
+  tabs[0].updateSettings({ theme: "material-you", materialYouStyle: "natural" }),
+  tabs[1].updateSettings({ userName: "Alex" }),
+]);
+const combined = JSON.parse(disk.get("0fluff_settings"));
+assert.equal(combined.theme, "material-you");
+assert.equal(combined.materialYouStyle, "natural");
+assert.equal(combined.userName, "Alex");
+await tabs[0].setState({ settings: { externalSuggest: true } });
+await tabs[1].updateSettings({ externalSuggest: false });
+const afterRestore = JSON.parse(disk.get("0fluff_settings"));
+assert.equal(afterRestore.externalSuggest, false);
+assert.equal(afterRestore.userName, "");
+assert.equal(afterRestore.materialYouStyle, undefined);
+
 const add = (tab, id) =>
   tab.setState({
     links: [
@@ -81,6 +97,32 @@ const error = await new Promise((resolve) =>
   restoreData({ target: { files: ["{}"] } }, null, resolve),
 );
 assert.match(error, /Choose a 0FluffStart backup/);
+
+// Extension storage is authoritative even when the startup mirror is stale.
+const extensionData = { "0fluff_settings": JSON.stringify({ externalSuggest: true }) };
+let notifyStorage;
+globalThis.chrome = {
+  storage: {
+    local: {
+      async get([key]) { return { [key]: extensionData[key] }; },
+      async set(entries) { Object.assign(extensionData, entries); },
+    },
+    onChanged: { addListener(listener) { notifyStorage = listener; } },
+  },
+};
+const { store: extensionTab, readSavedSettings } = await import("../js/store.js?extension");
+await extensionTab.init();
+assert.equal(extensionTab.getState().settings.externalSuggest, true);
+const observedOptOut = new Promise((resolve) => {
+  extensionTab.subscribe((previous, current) => {
+    if (previous.settings.externalSuggest && !current.settings.externalSuggest) resolve();
+  });
+});
+extensionData["0fluff_settings"] = JSON.stringify({ externalSuggest: false });
+notifyStorage({ "0fluff_settings": { newValue: extensionData["0fluff_settings"] } }, "local");
+await observedOptOut;
+assert.equal((await readSavedSettings()).externalSuggest, false);
+delete globalThis.chrome;
 
 const events = {};
 const removed = [];

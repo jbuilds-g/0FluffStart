@@ -295,6 +295,12 @@ export class SuggestionService {
 // Default singleton instance for fallback export
 const defaultSuggestionService = new SuggestionService();
 
+export function cancelPendingSuggestions(service = defaultSuggestionService) {
+  clearTimeout(service.debounceTimer);
+  service.debounceTimer = null;
+  service.activeFetchController?.abort();
+}
+
 /**
  * Clears the in-memory suggestion cache.
  */
@@ -337,6 +343,7 @@ export function handleSuggestions(e, deps) {
     searchHistory = [],
     inputEl,
     containerEl,
+    canFetchExternal,
     selectSuggestionFn,
   } = deps || {};
 
@@ -366,9 +373,7 @@ export function handleSuggestions(e, deps) {
     suggestionService.originalSearchText = inputVal;
   }
 
-  if (suggestionService.debounceTimer) {
-    clearTimeout(suggestionService.debounceTimer);
-  }
+  cancelPendingSuggestions(suggestionService);
 
   if (normalizedInput.length < MIN_QUERY_LENGTH) {
     containerEl.innerHTML = "";
@@ -404,10 +409,18 @@ export function handleSuggestions(e, deps) {
 
   // 2. External Matches (Debounced)
   if (settings.externalSuggest) {
-    suggestionService.debounceTimer = setTimeout(() => {
+    const timer = setTimeout(async () => {
+      try {
+        if (canFetchExternal && !(await canFetchExternal())) return;
+      } catch {
+        // A storage failure must not send a query using stale consent.
+        return;
+      }
+      if (timer !== suggestionService.debounceTimer) return;
       suggestionService
         .fetchExternalSuggestions(normalizedInput, settings)
         .then((external) => {
+          if (timer !== suggestionService.debounceTimer) return;
           const uniqueExternal = external
             .map((name) => ({
               name,
@@ -424,6 +437,7 @@ export function handleSuggestions(e, deps) {
           renderSuggestions(finalSuggestions, containerEl, selectSuggestionFn);
         });
     }, DEBOUNCE_DELAY_MS);
+    suggestionService.debounceTimer = timer;
   }
 }
 

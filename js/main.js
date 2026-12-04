@@ -1,15 +1,18 @@
-import { store, DEFAULT_LINKS } from "./store.js";
+import { store, DEFAULT_LINKS, readSavedSettings } from "./store.js";
 import { debounce, sanitizeUrl, scrollBehavior } from "./utils.js";
 import { backupData, restoreData, clearBgFromDB } from "./storage.js";
 import {
   handleSuggestions,
   handleSuggestionKeyDown,
   clearHistory,
+  cancelPendingSuggestions,
 } from "./suggestions.js";
 import { APP_VERSION } from "./version.js";
 import {
   loadSettings,
   autoSaveSettings,
+  bindPreferenceInputs,
+  updateSuggestSettingsVisibility,
   renderEngineDropdown,
   toggleEngineDropdown,
   updateClock,
@@ -125,6 +128,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   initCustomScrollbars();
 
   store.subscribe((prevState, currentState) => {
+    if (prevState.settings.externalSuggest !== currentState.settings.externalSuggest) {
+      updateSuggestSettingsVisibility();
+      if (!currentState.settings.externalSuggest) {
+        cancelPendingSuggestions();
+        const results = document.getElementById("suggestionsContainer");
+        results?.replaceChildren();
+        results?.classList.add("hidden");
+      }
+    }
     const linksChanged = prevState.links !== currentState.links;
     const folderChanged =
       prevState.currentFolderId !== currentState.currentFolderId;
@@ -333,6 +345,7 @@ function bindStaticEvents() {
         settings: store.getState().settings || {},
         searchHistory: store.getState().searchHistory || [],
         inputEl: searchInput,
+        canFetchExternal: async () => (await readSavedSettings()).externalSuggest === true,
         containerEl: suggestionsContainer,
         selectSuggestionFn: selectSuggestion,
       });
@@ -408,36 +421,15 @@ function bindStaticEvents() {
   const cancelEditBtn = document.getElementById("cancelEditBtn");
   if (cancelEditBtn) cancelEditBtn.addEventListener("click", cancelEdit);
 
-  const debouncedSaveUsername = debounce(() => autoSaveSettings(), 400);
-  const debouncedSaveProxy = debounce(() => autoSaveSettings(), 400);
-
-  const userNameInput = document.getElementById("userNameInput");
-  if (userNameInput)
-    userNameInput.addEventListener("input", debouncedSaveUsername);
-
-  const clockStyleSelect = document.getElementById("clockStyleSelect");
-  if (clockStyleSelect)
-    clockStyleSelect.addEventListener("change", () => autoSaveSettings());
-
-  const showTitlesToggle = document.getElementById("showTitlesToggle");
-  if (showTitlesToggle)
-    showTitlesToggle.addEventListener("change", () => autoSaveSettings());
-
-  const forceDesktopToggle = document.getElementById("forceDesktopToggle");
-  if (forceDesktopToggle)
-    forceDesktopToggle.addEventListener("change", () => autoSaveSettings());
-
-  const openNewTabToggle = document.getElementById("openNewTabToggle");
-  if (openNewTabToggle)
-    openNewTabToggle.addEventListener("change", () => autoSaveSettings());
+  bindPreferenceInputs();
 
   const shadowSlider = document.getElementById("shadowSlider");
   const shadowInputNumber = document.getElementById("shadowInputNumber");
 
   if (shadowSlider && shadowInputNumber) {
     const shadowInputError = document.getElementById("shadowInputError");
-    const persistShadowSettings = debounce(() => {
-      autoSaveSettings();
+    const persistShadowSettings = debounce((value) => {
+      autoSaveSettings({ shadowIntensity: value });
     }, 300);
     let shadowInputTimer;
 
@@ -469,7 +461,7 @@ function bindStaticEvents() {
       shadowInputNumber.value = val;
       syncExpressiveSlider(shadowSlider);
 
-      persistShadowSettings();
+      persistShadowSettings(val);
     };
 
     const validateAndApplyShadowInput = () => {
@@ -524,139 +516,37 @@ function bindStaticEvents() {
     });
   }
 
-  const quickSuggestToggleBtn = document.getElementById(
-    "quickSuggestToggleBtn",
-  );
-  if (quickSuggestToggleBtn) {
-    quickSuggestToggleBtn.addEventListener("click", () => {
-      const externalSuggestToggle = document.getElementById(
-        "externalSuggestToggle",
-      );
-      if (externalSuggestToggle) {
-        externalSuggestToggle.checked = !externalSuggestToggle.checked;
-        externalSuggestToggle.dispatchEvent(new Event("change"));
-      }
-    });
-  }
-
-  const externalSuggestToggle = document.getElementById(
-    "externalSuggestToggle",
-  );
-  if (externalSuggestToggle) {
-    externalSuggestToggle.addEventListener("change", async () => {
-      const isFirefox = navigator.userAgent.includes("Firefox");
-      if (
-        externalSuggestToggle.checked &&
-        isFirefox &&
-        typeof chrome !== "undefined" &&
-        chrome?.permissions
-      ) {
-        const origins = [
-          "https://0fluffstart-suggest-proxy.jbuilds.workers.dev/*",
-        ];
-
-        try {
-          const hasPerm = await chrome.permissions.contains({ origins });
-          if (!hasPerm) {
-            const userAllowed = await customConfirm(
-              "Fetching live search suggestions requires network access to privacy proxy endpoints. Click Allow to grant permission on the browser prompt.",
-              "Enable Live Suggestions?",
-            );
-
-            if (!userAllowed) {
-              externalSuggestToggle.checked = false;
-              return;
-            }
-
-            const granted = await chrome.permissions.request({ origins });
-            if (!granted) {
-              externalSuggestToggle.checked = false;
-              showToast(
-                "Permission required to enable live search suggestions.",
-                "error",
-              );
-              return;
-            }
-          }
-        } catch (err) {
-          console.warn("Permission check failed:", err);
-          externalSuggestToggle.checked = false;
+  const quickToggle = document.getElementById("quickSuggestToggleBtn");
+  const settingsToggle = document.getElementById("externalSuggestToggle");
+  async function setLiveSuggestions(enabled) {
+    const control = quickToggle || settingsToggle;
+    control.disabled = true;
+    try {
+      // Firefox needs the optional host permission request in the user gesture.
+      if (enabled && globalThis.browser?.permissions &&
+          browser.runtime.getManifest().optional_host_permissions) {
+        const granted = await browser.permissions.request({
+          origins: ["https://0fluffstart-suggest-proxy.jbuilds.workers.dev/*"],
+        });
+        if (!granted) {
+          showToast("Permission required to enable live search suggestions.", "error");
           return;
         }
       }
-      autoSaveSettings();
-    });
+      await autoSaveSettings({ externalSuggest: enabled });
+    } catch (error) {
+      console.warn("Could not change live suggestions:", error);
+    } finally {
+      control.disabled = false;
+      updateSuggestSettingsVisibility();
+    }
   }
-
-  const suggestProviderSelect = document.getElementById(
-    "suggestProviderSelect",
+  quickToggle?.addEventListener("click", () =>
+    setLiveSuggestions(!store.getState().settings.externalSuggest),
   );
-  if (suggestProviderSelect)
-    suggestProviderSelect.addEventListener("change", () => autoSaveSettings());
-
-  const cacheSuggestToggle = document.getElementById("cacheSuggestToggle");
-  if (cacheSuggestToggle)
-    cacheSuggestToggle.addEventListener("change", () => autoSaveSettings());
-
-  const customProxyInput = document.getElementById("customProxyInput");
-  if (customProxyInput)
-    customProxyInput.addEventListener("input", debouncedSaveProxy);
-
-  const showEngineDropdownToggle = document.getElementById(
-    "showEngineDropdownToggle",
+  settingsToggle?.addEventListener("change", () =>
+    setLiveSuggestions(settingsToggle.checked),
   );
-  if (showEngineDropdownToggle)
-    showEngineDropdownToggle.addEventListener("change", () =>
-      autoSaveSettings(),
-    );
-
-  const showQuickSuggestToggle = document.getElementById(
-    "showQuickSuggestToggle",
-  );
-  if (showQuickSuggestToggle)
-    showQuickSuggestToggle.addEventListener("change", () => autoSaveSettings());
-
-  const showAllSearchControlsToggle = document.getElementById(
-    "showAllSearchControlsToggle",
-  );
-  if (showAllSearchControlsToggle)
-    showAllSearchControlsToggle.addEventListener("change", () =>
-      autoSaveSettings(),
-    );
-
-  const showSearchSubmitToggle = document.getElementById(
-    "showSearchSubmitToggle",
-  );
-  if (showSearchSubmitToggle)
-    showSearchSubmitToggle.addEventListener("change", () => autoSaveSettings());
-
-  const searchBarLayoutSelect = document.getElementById(
-    "searchBarLayoutSelect",
-  );
-  if (searchBarLayoutSelect)
-    searchBarLayoutSelect.addEventListener("change", () => autoSaveSettings());
-
-  const historyEnabledToggle = document.getElementById("historyEnabledToggle");
-  if (historyEnabledToggle)
-    historyEnabledToggle.addEventListener("change", () => autoSaveSettings());
-
-  const clockFormatToggle = document.getElementById("clockFormatToggle");
-  if (clockFormatToggle) {
-    clockFormatToggle.addEventListener("change", () => {
-      const label = document.getElementById("clockFormatValue");
-      if (label)
-        label.textContent = clockFormatToggle.checked ? "12-Hour" : "24-Hour";
-      autoSaveSettings();
-    });
-  }
-
-  const showSecondsToggle = document.getElementById("showSecondsToggle");
-  if (showSecondsToggle) {
-    showSecondsToggle.addEventListener("change", () => {
-      autoSaveSettings();
-      updateClock();
-    });
-  }
 
   const bgInput = document.getElementById("bgImageInput");
   if (bgInput) {

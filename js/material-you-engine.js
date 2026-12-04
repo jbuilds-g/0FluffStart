@@ -579,12 +579,7 @@ export class MaterialYouEngine {
       this._lastExtractionKey = extractionKey;
     }
 
-    store.setState((prevState) => ({
-      settings: {
-        ...prevState.settings,
-        materialYouPalette: palette,
-      },
-    }));
+    store.updateSettings({ materialYouPalette: palette });
   }
 
   _clearThemeProperties() {

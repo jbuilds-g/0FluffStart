@@ -1,5 +1,5 @@
 import { store } from "./store.js";
-import { sanitizeUrl, focusDialog } from "./utils.js";
+import { sanitizeUrl, focusDialog, debounce } from "./utils.js";
 import { saveBgToDB, getBgFromDB, clearBgFromDB } from "./storage.js";
 import { MaterialYouEngine } from "./material-you-engine.js";
 import { APP_VERSION } from "./version.js";
@@ -580,6 +580,29 @@ const SETTINGS_MAP = [
   },
 ];
 
+// Save only the control that fired. Other controls may reflect an older tab.
+export function bindPreferenceInputs() {
+  for (const { key, id, type } of SETTINGS_MAP) {
+    const el = document.getElementById(id);
+    if (!el || key === "externalSuggest" || key === "shadowIntensity") continue;
+    const save = (value) => autoSaveSettings({ [key]: value });
+    if (type === "input-text") {
+      const saveLater = debounce(save, 400);
+      el.addEventListener("input", () => saveLater(el.value.trim()));
+    } else if (type === "custom-select") {
+      el.addEventListener("change", () => save(getCustomSelectValue(id)));
+    } else if (type === "clock-format-toggle") {
+      el.addEventListener("change", () => {
+        const label = document.getElementById("clockFormatValue");
+        if (label) label.textContent = el.checked ? "12-Hour" : "24-Hour";
+        save(el.checked ? "12h" : "24h");
+      });
+    } else if (type === "checkbox") {
+      el.addEventListener("change", () => save(el.checked));
+    }
+  }
+}
+
 export async function updateBackgroundMedia(sourceType, data) {
   const fileNameEl = document.getElementById("bgFileName");
   const resetBtn = document.getElementById("resetBgBtn");
@@ -733,47 +756,19 @@ export async function clearBackground() {
 }
 
 function applyThemeClass(settings) {
-  document.body.className = settings.theme === "material-you" && settings.materialYouStyle === "natural"
+  const previousTheme = document.body.dataset.themeClass;
+  if (previousTheme) document.body.classList.remove(previousTheme);
+  const theme = settings.theme === "material-you" && settings.materialYouStyle === "natural"
     ? "material-you-natural"
-    : settings.theme || "dark";
+    : typeof settings.theme === "string" && /^[a-z0-9-]+$/.test(settings.theme)
+      ? settings.theme
+      : "dark";
+  document.body.classList.add(theme);
+  document.body.dataset.themeClass = theme;
 }
 
-/**
- * Automatically persists settings updates to the store and triggers theme re-renders.
- * @param {Object|null} [updates=null]
- */
-export async function autoSaveSettings(updates = null) {
-  const settingsUpdates = {};
-
-  if (updates && typeof updates === "object") {
-    Object.assign(settingsUpdates, updates);
-  } else {
-    SETTINGS_MAP.forEach((item) => {
-      if (item.type === "custom-select") {
-        const val = getCustomSelectValue(item.id);
-        if (val) settingsUpdates[item.key] = val;
-      } else if (item.type === "input-text") {
-        const el = document.getElementById(item.id);
-        if (el) settingsUpdates[item.key] = el.value.trim();
-      } else if (item.type === "checkbox") {
-        const el = document.getElementById(item.id);
-        if (el) settingsUpdates[item.key] = !!el.checked;
-      } else if (item.type === "range") {
-        const el = document.getElementById(item.id);
-        if (el) settingsUpdates[item.key] = parseInt(el.value, 10);
-      } else if (item.type === "clock-format-toggle") {
-        const el = document.getElementById(item.id);
-        if (el) settingsUpdates[item.key] = el?.checked ? "12h" : "24h";
-      }
-    });
-  }
-
-  store.setState((prevState) => ({
-    settings: {
-      ...prevState.settings,
-      ...settingsUpdates,
-    },
-  }));
+export async function autoSaveSettings(updates) {
+  await store.updateSettings(updates);
 
   const newSettings = store.getState().settings;
 
@@ -858,7 +853,9 @@ export async function autoSaveSettings(updates = null) {
 }
 
 export function updateSuggestSettingsVisibility() {
-  const isEnabled = !!document.getElementById("externalSuggestToggle")?.checked;
+  const isEnabled = store.getState().settings.externalSuggest === true;
+  const checkbox = document.getElementById("externalSuggestToggle");
+  if (checkbox) checkbox.checked = isEnabled;
   const proxyGroup = document.getElementById("customProxyContainer");
   const cacheGroup = document
     .getElementById("cacheSuggestToggle")
@@ -873,6 +870,7 @@ export function updateSuggestSettingsVisibility() {
   if (providerGroup) providerGroup.classList.toggle("hidden", !isEnabled);
   if (quickToggle) {
     quickToggle.classList.toggle("active", isEnabled);
+    quickToggle.setAttribute("aria-pressed", String(isEnabled));
     quickToggle.title = isEnabled
       ? "Disable Live Suggestions"
       : "Enable Live Suggestions";
@@ -885,12 +883,19 @@ export function applyVersionToUI() {
   });
 }
 
-export async function loadSettings() {
+store.subscribe((previous, current, fromStorage) => {
+  if (fromStorage && previous.settings !== current.settings) {
+    loadSettings(previous.settings);
+  }
+});
+
+export async function loadSettings(previous) {
   const settings = store.getState().settings || {};
   applyVersionToUI();
   // initNotes(); -- FEATURE DISABLED: Unhooked for future potential use
 
   SETTINGS_MAP.forEach((item) => {
+    if (previous && previous[item.key] === settings[item.key]) return;
     const val =
       settings[item.key] !== undefined ? settings[item.key] : item.defaultVal;
 
@@ -920,7 +925,8 @@ export async function loadSettings() {
   document.documentElement.style.setProperty("--shadow-factor", rawVal / 100);
   document.documentElement.classList.toggle("no-shadows", rawVal === 0);
   const numInputEl = document.getElementById("shadowInputNumber");
-  if (numInputEl) numInputEl.value = rawVal;
+  if (numInputEl && (!previous || previous.shadowIntensity !== settings.shadowIntensity))
+    numInputEl.value = rawVal;
 
   applyClockStyle();
 
@@ -973,6 +979,17 @@ export async function loadSettings() {
     layoutSelect.style.pointerEvents = hasActiveControls ? "auto" : "none";
   }
 
+  if (!previous || previous.backgroundImage !== settings.backgroundImage) {
+    await loadBackground(settings);
+  }
+  updateClock();
+  renderEngineDropdown();
+  renderEngineSelectionList();
+  materialYouEngine.triggerMaterialYou(settings, getBgFromDB);
+  updateSuggestSettingsVisibility();
+}
+
+async function loadBackground(settings) {
   const overlay = document.getElementById("bgOverlay");
   const bgVideo = document.getElementById("bgVideo");
   const bgUrlInput = document.getElementById("bgUrlInput");
@@ -1080,12 +1097,6 @@ export async function loadSettings() {
     }
     if (overlay) overlay.classList.remove("bg-overlay-active");
   }
-
-  updateClock();
-  renderEngineDropdown();
-  renderEngineSelectionList();
-  materialYouEngine.triggerMaterialYou(settings, getBgFromDB);
-  updateSuggestSettingsVisibility();
 }
 
 export function customConfirm(message, title = "Are you sure?") {

@@ -29,7 +29,7 @@ export const DEFAULT_SETTINGS = {
  * @param {string} key
  * @returns {Promise<any|null>}
  */
-async function loadFromStorage(key) {
+async function loadFromStorage(key, strict = false) {
   if (isExtensionContext) {
     try {
       const res = await chrome.storage.local.get([key]);
@@ -38,6 +38,7 @@ async function loadFromStorage(key) {
         return typeof raw === "string" ? JSON.parse(raw) : raw;
       }
     } catch (err) {
+      if (strict) throw err;
       console.warn(`chrome.storage.local read failed for ${key}:`, err);
     }
   }
@@ -48,6 +49,7 @@ async function loadFromStorage(key) {
       return JSON.parse(rawLocal);
     }
   } catch (err) {
+    if (strict) throw err;
     console.error(`Failed parsing ${key} from localStorage:`, err);
   }
 
@@ -273,10 +275,48 @@ function reconcileLinks(base, proposed, latest) {
   );
 }
 
-function publish(changes) {
+function publish(changes, fromStorage = false) {
   const previous = state;
   state = { ...state, ...changes };
-  listeners.forEach((listener) => listener(previous, state));
+  listeners.forEach((listener) => listener(previous, state, fromStorage));
+}
+
+export async function readSavedSettings() {
+  const saved = await loadFromStorage(storageKeys.settings, true);
+  const settings = { ...DEFAULT_SETTINGS, ...saved };
+  delete settings.customCursorEnabled;
+  return settings;
+}
+
+// Read the latest value instead of replaying a possibly delayed event.
+function refreshSettings() {
+  const localSettings = state.settings;
+  pendingWrite = pendingWrite
+    .then(async () => {
+      const settings = await readSavedSettings();
+      if (state.settings !== localSettings) return;
+      committed.settings = settings;
+      if (JSON.stringify(settings) !== JSON.stringify(state.settings)) {
+        publish({ settings }, true);
+      }
+    })
+    .catch((error) => console.warn("Could not refresh settings:", error));
+}
+
+function watchSettings() {
+  if (isExtensionContext) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === "local" && changes[storageKeys.settings]) refreshSettings();
+    });
+  } else {
+    globalThis.window?.addEventListener("storage", (event) => {
+      if (event.storageArea !== localStorage) return;
+      if (event.key === storageKeys.settings || event.key === null) refreshSettings();
+    });
+  }
+  globalThis.window?.addEventListener("pageshow", (event) => {
+    if (event.persisted) refreshSettings();
+  });
 }
 
 export const store = {
@@ -291,6 +331,7 @@ export const store = {
           linkSnapshot = JSON.stringify(state.links);
           for (const key of Object.keys(storageKeys))
             committed[key] = structuredClone(state[key]);
+          watchSettings();
           return state;
         })
         .catch((error) => {
@@ -312,7 +353,7 @@ export const store = {
    * Updates store state asynchronously and notifies listeners with previous and next states.
    * @param {Partial<StoreState>|((prevState: StoreState) => Partial<StoreState>)} update
    */
-  setState(update) {
+  setState(update, settingsPatch) {
     const prevState = state;
     let nextState = typeof update === "function" ? update(prevState) : update;
     // Older backups and restore points can still contain this retired setting.
@@ -336,6 +377,11 @@ export const store = {
     const write = pendingWrite
       .then(() =>
         withStorageLock(async () => {
+          if (settingsPatch) {
+            const latest = await readSavedSettings();
+            committed.settings = latest;
+            values.settings = { ...latest, ...settingsPatch };
+          }
           if ("links" in values) {
             const latest = (await loadFromStorage(storageKeys.links)) ?? [];
             committed.links = latest;
@@ -343,6 +389,13 @@ export const store = {
           }
           await saveEntries(keys.map((key) => [storageKeys[key], values[key]]));
           Object.assign(committed, structuredClone(values));
+          if (
+            settingsPatch &&
+            state.settings === nextState.settings &&
+            JSON.stringify(state.settings) !== JSON.stringify(values.settings)
+          ) {
+            publish({ settings: values.settings }, true);
+          }
           if ("links" in values && state.links === nextState.links) {
             linkSnapshot = JSON.stringify(values.links);
             if (JSON.stringify(state.links) !== linkSnapshot)
@@ -357,7 +410,7 @@ export const store = {
             rollback[key] = structuredClone(committed[key]);
         }
         if ("links" in rollback) linkSnapshot = JSON.stringify(rollback.links);
-        publish(rollback);
+        publish(rollback, true);
         globalThis.window?.dispatchEvent(
           new CustomEvent("0fluff-save-error", { detail: error.message }),
         );
@@ -366,6 +419,14 @@ export const store = {
     pendingWrite = write.catch(() => {});
     publish(nextState);
     return write;
+  },
+
+  // Ordinary preference edits merge under the same lock as reset and restore.
+  // setState({ settings }) remains a full replacement for those operations.
+  updateSettings(updates) {
+    const patch = structuredClone(updates);
+    delete patch.customCursorEnabled;
+    return this.setState({ settings: { ...state.settings, ...patch } }, patch);
   },
 
   /**
