@@ -245,11 +245,13 @@
                       <strong>Natural</strong>
                       <small>Classic shapes and subtle motion</small>
                     </label>
-                    <label class="material-style-card">
+                    <div class="material-style-card">
                       <input
                         type="radio"
                         name="materialYouStyle"
                         value="expressive"
+                        id="expressiveStyle"
+                        aria-describedby="expressiveStyleDescription expressiveBetaNote"
                       />
                       <span class="material-style-preview" aria-hidden="true">
                         <span class="material-preview-search">
@@ -269,9 +271,20 @@
                           </span>
                         </span>
                       </span>
-                      <strong>Expressive</strong>
-                      <small>Bolder shapes and springier motion</small>
-                    </label>
+                      <div class="material-style-title">
+                        <label for="expressiveStyle"><strong>Expressive</strong></label>
+                        <span class="material-beta-help">
+                          <button type="button" id="expressiveBetaBadge"
+                            aria-label="About the Expressive beta"
+                            aria-describedby="expressiveBetaNote">Beta</button>
+                          <span id="expressiveBetaNote" role="tooltip" hidden>
+                            Expressive is ready to use. Some styles and animations
+                            may still change as we finish the design.
+                          </span>
+                        </span>
+                      </div>
+                      <small id="expressiveStyleDescription">Bolder shapes and springier motion</small>
+                    </div>
                   </div>
                 </fieldset>
               </div>

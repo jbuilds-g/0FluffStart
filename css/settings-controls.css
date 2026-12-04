@@ -1179,6 +1179,55 @@ body.material-you #data button.secondary:focus-visible {
   border-radius: min(var(--radius), 12px);
   cursor: pointer;
 }
+.material-style-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 6px;
+}
+.material-style-title label {
+  cursor: pointer;
+}
+.material-style-title label::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.material-beta-help {
+  position: relative;
+}
+#expressiveBetaBadge {
+  display: inline-block;
+  width: auto;
+  min-height: 24px;
+  margin: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font: 600 0.75rem/1.2 var(--font-main);
+  cursor: help;
+}
+#expressiveBetaBadge:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#expressiveBetaNote {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: 0;
+  bottom: 100%;
+  width: min(13rem, 65vw);
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  text-align: start;
+  font: normal 0.8125rem/1.4 var(--font-main);
+}
 .material-style-card small {
   color: var(--dim);
 }
@@ -1186,7 +1235,7 @@ body.material-you #data button.secondary:focus-visible {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
-.material-style-card:has(:focus-visible) {
+.material-style-card:has(input:focus-visible) {
   outline: 2px dashed var(--accent);
   outline-offset: 2px;
 }

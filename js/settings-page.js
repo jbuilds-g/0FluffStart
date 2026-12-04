@@ -520,6 +520,28 @@ document.addEventListener("DOMContentLoaded", async () => {
   const themeSelect = document.getElementById("themeSelect");
   const modeToggle = document.getElementById("materialYouToggle");
   const styles = document.getElementById("materialYouStyles");
+  const badge = document.getElementById("expressiveBetaBadge");
+  const note = document.getElementById("expressiveBetaNote");
+  const betaHelp = badge.parentElement;
+  const closeBetaNote = () => { note.hidden = true; };
+
+  betaHelp.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") note.hidden = false;
+  });
+  betaHelp.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "mouse" && !badge.matches(":focus-visible")) closeBetaNote();
+  });
+  badge.addEventListener("focus", () => {
+    if (badge.matches(":focus-visible")) note.hidden = false;
+  });
+  badge.addEventListener("blur", closeBetaNote);
+  badge.addEventListener("click", () => { note.hidden = false; });
+  document.addEventListener("pointerdown", (event) => {
+    if (!note.hidden && !betaHelp.contains(event.target)) closeBetaNote();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeBetaNote();
+  });
   const themeHelp = document.getElementById("themePickerHelp");
   const regularThemeHelp = themeHelp.textContent;
   const themeOptions = Array.from(
@@ -545,6 +567,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const enabled = settings.theme === "material-you";
     modeToggle.checked = enabled;
     styles.hidden = !enabled;
+    if (!enabled) closeBetaNote();
     styles.querySelector(`input[value="${materialStyle(settings)}"]`).checked =
       true;
     themeHelp.textContent = enabled
