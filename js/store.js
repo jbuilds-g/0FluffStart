@@ -303,10 +303,28 @@ function refreshSettings() {
     .catch((error) => console.warn("Could not refresh settings:", error));
 }
 
+function refreshLinks() {
+  const localLinks = state.links;
+  pendingWrite = pendingWrite
+    .then(async () => {
+      const saved = await loadFromStorage(storageKeys.links, true);
+      if (!Array.isArray(saved) || state.links !== localLinks) return;
+      const nextSnapshot = JSON.stringify(saved);
+      if (nextSnapshot !== linkSnapshot) {
+        committed.links = structuredClone(saved);
+        linkSnapshot = nextSnapshot;
+        publish({ links: saved }, true);
+      }
+    })
+    .catch((error) => console.warn("Could not refresh links:", error));
+}
+
 function watchSettings() {
   if (isExtensionContext) {
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === "local" && changes[storageKeys.settings]) refreshSettings();
+      if (area !== "local") return;
+      if (changes[storageKeys.settings]) refreshSettings();
+      if (changes[storageKeys.links]) refreshLinks();
     });
   } else {
     globalThis.window?.addEventListener("storage", (event) => {

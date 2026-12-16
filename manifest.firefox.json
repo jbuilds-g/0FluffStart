@@ -6,6 +6,9 @@
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
+  "background": {
+    "scripts": ["js/background.js"]
+  },
   "permissions": ["storage"],
   "browser_specific_settings": {
     "gecko": {

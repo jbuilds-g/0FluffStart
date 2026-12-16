@@ -26,7 +26,7 @@ const CORE_APP_SHELL = [
   "./css/variables.css",
   "./css/material-typography.css",
 
-  "./assets/fonts/gflex_variable.ttf",
+  "./assets/fonts/gflex_variable.woff2",
   "./assets/fonts/LICENSE-GoogleSansFlex.txt",
 
   "./assets/icons/arrow-up.svg",

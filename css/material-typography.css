@@ -4,7 +4,7 @@
 
 @font-face {
   font-family: "Google Sans Flex";
-  src: url("../assets/fonts/gflex_variable.ttf") format("truetype");
+  src: url("../assets/fonts/gflex_variable.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
