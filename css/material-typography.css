@@ -18,8 +18,8 @@ body.material-you {
 
   /* Expressive display variation presets (weight, width, slant, grade, roundness) */
   --gflex-rounded-settings: "ROND" 100;
-  --gflex-display-medium: "wdth" 110, "slnt" -4, "GRAD" 60, "ROND" 100;
-  --gflex-display-semibold: "wdth" 111, "slnt" -4, "GRAD" 70, "ROND" 100;
+  --gflex-display-medium: "wdth" 110, "slnt" 0, "GRAD" 60, "ROND" 100;
+  --gflex-display-semibold: "wdth" 111, "slnt" 0, "GRAD" 70, "ROND" 100;
   --gflex-display-bold: "wdth" 112, "slnt" -4, "GRAD" 80, "ROND" 100;
   --gflex-display-extrabold: "wdth" 112, "slnt" -3, "GRAD" 90, "ROND" 100;
   --gflex-display-black: "wdth" 112, "slnt" -2, "GRAD" 100, "ROND" 100;
@@ -116,8 +116,14 @@ body.material-you .clock.clock-style-default,
 body.material-you .clock:not(.clock-style-serif):not(.clock-style-mono) {
   font-family: var(--font-main);
   font-weight: 800;
-  letter-spacing: 0;
-  font-variation-settings: var(--gflex-display-extrabold);
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  font-variation-settings:
+    "wdth" 116,
+    "slnt" -2,
+    "GRAD" 90,
+    "ROND" 100;
+  color: var(--md-sys-color-primary);
 }
 
 body.material-you .greeting {
@@ -129,10 +135,12 @@ body.material-you .greeting {
 
 /* Body & Label hierarchy across UI */
 body.material-you :is(p, .setting-row-text p, .settings-section-heading p) {
+  font-family: var(--font-main);
   font-size: var(--md-sys-typescale-body-medium-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
   font-weight: 400;
   letter-spacing: 0;
+  font-variation-settings: var(--gflex-rounded-settings);
 }
 
 body.material-you

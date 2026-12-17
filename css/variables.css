@@ -32,7 +32,7 @@
 
   /* Backdrop & Interactive Alpha System */
   --overlay-backdrop-color: rgba(0, 0, 0, 0.6);
-  --interactive-bg-alpha: rgba(0, 170, 255, 0.1);
+  --interactive-bg-alpha: color-mix(in srgb, var(--accent) 12%, transparent);
 
   /* Typographic Scale */
   --font-size-xs: 0.75rem;

@@ -212,7 +212,7 @@ Data is stored locally in `localStorage` and `IndexedDB`. Local background image
 │   ├── main.js                 # App entry point & event initialization
 │   ├── custom-scrollbar.js     # Desktop custom scrollbar manager
 │   ├── links.js                # Link management & drag-and-drop tree engine
-│   ├── material-you-engine.js  # Dynamic Monet HSL color extractor
+│   ├── material-you-engine.js  # Dynamic OKLCH Material You color engine
 │   ├── restore-point.js        # Local previous-restore state handling
 │   ├── storage.js              # IndexedDB & Base64 backup/restore handlers
 │   ├── store.js                # Centralized reactive state engine

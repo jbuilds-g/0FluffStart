@@ -54,6 +54,14 @@ export const MATERIAL_YOU_CSS_KEYS = [
   "--md-sys-color-surface-container-highest",
   "--md-sys-color-outline",
   "--md-sys-color-outline-variant",
+  "--md-sys-color-error",
+  "--md-sys-color-on-error",
+  "--md-sys-color-error-container",
+  "--md-sys-color-on-error-container",
+  "--md-sys-color-positive",
+  "--md-sys-color-inverse-surface",
+  "--md-sys-color-inverse-on-surface",
+  "--md-sys-color-inverse-primary",
 ];
 
 /**
@@ -332,144 +340,235 @@ export function extractSeedsFromImageData(rgbaData) {
 }
 
 /**
- * Generates a full Material 3 Expressive dark-surface palette from seed hues.
+ * Generates a full Material 3 Expressive palette from seed hues.
+ * Supports "dark", "light", and "amoled" surface modes.
  */
-export function generateMaterialYouPalette(seeds = {}) {
+export function generateMaterialYouPalette(
+  seeds = {},
+  mode = "dark",
+  style = "expressive",
+) {
   const primaryHue = normalizeHue(seeds.primaryHue ?? DEFAULT_HUE);
   const secondaryHue = normalizeHue(seeds.secondaryHue ?? primaryHue + 32);
   const tertiaryHue = normalizeHue(seeds.tertiaryHue ?? primaryHue + 68);
   const isNeutral = Boolean(seeds.isNeutral);
+  const isLight = mode === "light";
+  const isAmoled = mode === "amoled";
+  const styleChromaMultiplier = style === "natural" ? 0.55 : 1.2;
 
-  const chromaScale = isNeutral
+  const baseChromaScale = isNeutral
     ? 0.18
     : clamp((seeds.chroma ?? DEFAULT_CHROMA) / 0.13, 0.78, 1.22);
+  const chromaScale = baseChromaScale * styleChromaMultiplier;
 
   // Neutral / Surface tones softly tinted with primary hue
-  const surfaceLowest = oklchToHexInfo(0.13, 0.011 * chromaScale, primaryHue);
-  const surfaceLow = oklchToHexInfo(0.2, 0.016 * chromaScale, primaryHue);
-  const surfaceBase = oklchToHexInfo(0.16, 0.014 * chromaScale, primaryHue);
-  const surfaceContainer = oklchToHexInfo(
-    0.22,
-    0.019 * chromaScale,
+  const surfaceLowest = isAmoled
+    ? oklchToHexInfo(0, 0, primaryHue)
+    : oklchToHexInfo(isLight ? 1.0 : 0.13, 0.011 * chromaScale, primaryHue);
+  const surfaceBase = isAmoled
+    ? oklchToHexInfo(0, 0, primaryHue)
+    : oklchToHexInfo(isLight ? 0.98 : 0.16, 0.014 * chromaScale, primaryHue);
+  const surfaceLow = oklchToHexInfo(
+    isLight ? 0.96 : isAmoled ? 0.17 : 0.2,
+    (isAmoled ? 0.01 : 0.016) * chromaScale,
     primaryHue,
   );
-  const surfaceHigh = oklchToHexInfo(0.255, 0.023 * chromaScale, primaryHue);
-  const surfaceHighest = oklchToHexInfo(0.295, 0.027 * chromaScale, primaryHue);
+  const surfaceContainer = oklchToHexInfo(
+    isLight ? 0.94 : isAmoled ? 0.19 : 0.22,
+    (isAmoled ? 0.012 : 0.019) * chromaScale,
+    primaryHue,
+  );
+  const surfaceHigh = oklchToHexInfo(
+    isLight ? 0.91 : isAmoled ? 0.22 : 0.255,
+    (isAmoled ? 0.015 : 0.023) * chromaScale,
+    primaryHue,
+  );
+  const surfaceHighest = oklchToHexInfo(
+    isLight ? 0.88 : isAmoled ? 0.26 : 0.295,
+    (isAmoled ? 0.018 : 0.027) * chromaScale,
+    primaryHue,
+  );
 
-  const outlineVariant = oklchToHexInfo(0.35, 0.026 * chromaScale, primaryHue);
-  const outline = oklchToHexInfo(0.56, 0.03 * chromaScale, primaryHue);
+  const outlineVariant = oklchToHexInfo(
+    isLight ? 0.82 : 0.35,
+    0.026 * chromaScale,
+    primaryHue,
+  );
+  const outline = oklchToHexInfo(
+    isLight ? 0.52 : 0.56,
+    0.03 * chromaScale,
+    primaryHue,
+  );
 
   const onSurface = pickContrastingTone(
-    0.92,
+    isLight ? 0.16 : 0.92,
     0.016 * chromaScale,
     primaryHue,
     surfaceHigh.luminance,
     7.0,
-    true,
+    !isLight,
   );
+  // Checked against surfaceHigh so muted text maintains AA on cards & hover states
   const onSurfaceVariant = pickContrastingTone(
-    0.73,
+    isLight ? 0.36 : 0.74,
     0.03 * chromaScale,
     primaryHue,
-    surfaceLow.luminance,
+    surfaceHigh.luminance,
     4.5,
-    true,
+    !isLight,
   );
 
   // Primary Expressive Role
   const primaryChroma = isNeutral ? 0.022 : 0.142 * chromaScale;
   const primary = pickContrastingTone(
-    0.78,
+    isLight ? 0.44 : 0.78,
     primaryChroma,
     primaryHue,
     surfaceHigh.luminance,
     4.5,
-    true,
+    !isLight,
   );
   const onPrimary = pickContrastingTone(
-    0.24,
+    isLight ? 0.97 : 0.24,
     primaryChroma * 0.45,
     primaryHue,
     primary.luminance,
     4.5,
-    false,
+    isLight,
   );
   const primaryContainer = oklchToHexInfo(
-    0.345,
+    isLight ? 0.89 : 0.345,
     isNeutral ? 0.022 : 0.105 * chromaScale,
     primaryHue,
   );
   const onPrimaryContainer = pickContrastingTone(
-    0.9,
+    isLight ? 0.22 : 0.9,
     isNeutral ? 0.016 : 0.045 * chromaScale,
     primaryHue,
     primaryContainer.luminance,
     4.5,
-    true,
+    !isLight,
   );
 
   // Secondary Role
   const secondaryChroma = isNeutral ? 0.016 : 0.072 * chromaScale;
   const secondary = pickContrastingTone(
-    0.77,
+    isLight ? 0.46 : 0.77,
     secondaryChroma,
     secondaryHue,
     surfaceHigh.luminance,
     4.5,
-    true,
+    !isLight,
   );
   const onSecondary = pickContrastingTone(
-    0.24,
+    isLight ? 0.97 : 0.24,
     secondaryChroma * 0.45,
     secondaryHue,
     secondary.luminance,
     4.5,
-    false,
+    isLight,
   );
   const secondaryContainer = oklchToHexInfo(
-    0.32,
+    isLight ? 0.9 : 0.32,
     isNeutral ? 0.018 : 0.055 * chromaScale,
     secondaryHue,
   );
   const onSecondaryContainer = pickContrastingTone(
-    0.9,
+    isLight ? 0.24 : 0.9,
     isNeutral ? 0.014 : 0.032 * chromaScale,
     secondaryHue,
     secondaryContainer.luminance,
     4.5,
-    true,
+    !isLight,
   );
 
   // Tertiary Expressive Role
   const tertiaryChroma = isNeutral ? 0.024 : 0.115 * chromaScale;
   const tertiary = pickContrastingTone(
-    0.79,
+    isLight ? 0.45 : 0.79,
     tertiaryChroma,
     tertiaryHue,
     surfaceHigh.luminance,
     4.5,
-    true,
+    !isLight,
   );
   const onTertiary = pickContrastingTone(
-    0.24,
+    isLight ? 0.97 : 0.24,
     tertiaryChroma * 0.45,
     tertiaryHue,
     tertiary.luminance,
     4.5,
-    false,
+    isLight,
   );
   const tertiaryContainer = oklchToHexInfo(
-    0.335,
+    isLight ? 0.89 : 0.335,
     isNeutral ? 0.02 : 0.088 * chromaScale,
     tertiaryHue,
   );
   const onTertiaryContainer = pickContrastingTone(
-    0.91,
+    isLight ? 0.22 : 0.91,
     isNeutral ? 0.014 : 0.04 * chromaScale,
     tertiaryHue,
     tertiaryContainer.luminance,
     4.5,
-    true,
+    !isLight,
+  );
+
+  // Semantic & Inverse Roles
+  const error = pickContrastingTone(
+    isLight ? 0.48 : 0.74,
+    0.16,
+    25,
+    surfaceHigh.luminance,
+    4.5,
+    !isLight,
+  );
+  const onError = pickContrastingTone(
+    isLight ? 0.97 : 0.22,
+    0.06,
+    25,
+    error.luminance,
+    4.5,
+    isLight,
+  );
+  const errorContainer = oklchToHexInfo(isLight ? 0.91 : 0.31, 0.1, 25);
+  const onErrorContainer = pickContrastingTone(
+    isLight ? 0.24 : 0.92,
+    0.04,
+    25,
+    errorContainer.luminance,
+    4.5,
+    !isLight,
+  );
+  const positive = pickContrastingTone(
+    isLight ? 0.46 : 0.78,
+    0.13,
+    148,
+    surfaceHigh.luminance,
+    4.5,
+    !isLight,
+  );
+
+  const inverseSurface = oklchToHexInfo(
+    isLight ? 0.22 : 0.91,
+    0.016 * chromaScale,
+    primaryHue,
+  );
+  const inverseOnSurface = pickContrastingTone(
+    isLight ? 0.94 : 0.2,
+    0.012 * chromaScale,
+    primaryHue,
+    inverseSurface.luminance,
+    4.5,
+    isLight,
+  );
+  const inversePrimary = pickContrastingTone(
+    isLight ? 0.78 : 0.44,
+    primaryChroma,
+    primaryHue,
+    inverseSurface.luminance,
+    4.5,
+    isLight,
   );
 
   return {
@@ -502,6 +601,14 @@ export function generateMaterialYouPalette(seeds = {}) {
     "--md-sys-color-surface-container-highest": surfaceHighest.hex,
     "--md-sys-color-outline": outline.hex,
     "--md-sys-color-outline-variant": outlineVariant.hex,
+    "--md-sys-color-error": error.hex,
+    "--md-sys-color-on-error": onError.hex,
+    "--md-sys-color-error-container": errorContainer.hex,
+    "--md-sys-color-on-error-container": onErrorContainer.hex,
+    "--md-sys-color-positive": positive.hex,
+    "--md-sys-color-inverse-surface": inverseSurface.hex,
+    "--md-sys-color-inverse-on-surface": inverseOnSurface.hex,
+    "--md-sys-color-inverse-primary": inversePrimary.hex,
   };
 }
 
@@ -527,6 +634,28 @@ export class MaterialYouEngine {
     this._colorErrorHandler = null;
     this._extractionGeneration = 0;
     this._lastExtractionKey = null;
+    this._activeMode = "dark";
+    this._activeStyle = "expressive";
+    this._colorSchemeMql =
+      typeof window !== "undefined" && typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-color-scheme: light)")
+        : null;
+    this._colorSchemeListener = null;
+    this._lastSettings = null;
+    this._lastGetBgFromDB = null;
+  }
+
+  _ensureSystemColorSchemeListener() {
+    if (!this._colorSchemeMql || this._colorSchemeListener) return;
+    this._colorSchemeListener = () => {
+      if (
+        this._lastSettings?.theme === "material-you" &&
+        this._lastSettings?.materialYouMode === "system"
+      ) {
+        this.triggerMaterialYou(this._lastSettings, this._lastGetBgFromDB);
+      }
+    };
+    this._colorSchemeMql.addEventListener("change", this._colorSchemeListener);
   }
 
   revokeActiveObjectUrl() {
@@ -580,7 +709,11 @@ export class MaterialYouEngine {
   ) {
     if (generation !== this._extractionGeneration) return;
 
-    const palette = generateMaterialYouPalette(seeds);
+    const palette = generateMaterialYouPalette(
+      seeds,
+      this._activeMode,
+      this._activeStyle,
+    );
     const target = document.body;
 
     for (const [key, value] of Object.entries(palette)) {
@@ -781,6 +914,10 @@ export class MaterialYouEngine {
   }
 
   async triggerMaterialYou(settings, getBgFromDB) {
+    this._lastSettings = settings;
+    this._lastGetBgFromDB = getBgFromDB;
+    this._ensureSystemColorSchemeListener();
+
     if (settings?.theme !== "material-you") {
       this._extractionGeneration++;
       this._cleanupVideoListeners();
@@ -794,7 +931,24 @@ export class MaterialYouEngine {
       return;
     }
 
-    const extractionKey = this._getExtractionKey(settings);
+    const rawMode = ["system", "light", "dark", "amoled"].includes(
+      settings?.materialYouMode,
+    )
+      ? settings.materialYouMode
+      : "dark";
+    const mode =
+      rawMode === "system"
+        ? this._colorSchemeMql?.matches
+          ? "light"
+          : "dark"
+        : rawMode;
+    this._activeMode = mode;
+
+    const style =
+      settings?.materialYouStyle === "natural" ? "natural" : "expressive";
+    this._activeStyle = style;
+
+    const extractionKey = `${this._getExtractionKey(settings)}:${mode}:${style}`;
     const hasAppliedPalette = Boolean(
       document.body.style.getPropertyValue("--md-sys-color-primary"),
     );

@@ -219,6 +219,48 @@
                   hidden
                 >
                   <legend>Material You style</legend>
+                  <div
+                    class="material-mode-group"
+                    role="radiogroup"
+                    aria-label="Color mode"
+                  >
+                    <span class="material-mode-label">Color mode</span>
+                    <div class="material-mode-options">
+                      <label class="material-mode-option">
+                        <input
+                          type="radio"
+                          name="materialYouMode"
+                          value="system"
+                        />
+                        <span>System</span>
+                      </label>
+                      <label class="material-mode-option">
+                        <input
+                          type="radio"
+                          name="materialYouMode"
+                          value="light"
+                        />
+                        <span>Light</span>
+                      </label>
+                      <label class="material-mode-option">
+                        <input
+                          type="radio"
+                          name="materialYouMode"
+                          value="dark"
+                          checked
+                        />
+                        <span>Dark</span>
+                      </label>
+                      <label class="material-mode-option">
+                        <input
+                          type="radio"
+                          name="materialYouMode"
+                          value="amoled"
+                        />
+                        <span>AMOLED</span>
+                      </label>
+                    </div>
+                  </div>
                   <div class="material-style-options">
                     <label class="material-style-card">
                       <input
@@ -251,7 +293,7 @@
                         name="materialYouStyle"
                         value="expressive"
                         id="expressiveStyle"
-                        aria-describedby="expressiveStyleDescription expressiveBetaNote"
+                        aria-describedby="expressiveStyleDescription"
                       />
                       <span class="material-style-preview" aria-hidden="true">
                         <span class="material-preview-search">
@@ -275,20 +317,6 @@
                         <label for="expressiveStyle"
                           ><strong>Expressive</strong></label
                         >
-                        <span class="material-beta-help">
-                          <button
-                            type="button"
-                            id="expressiveBetaBadge"
-                            aria-label="About the Expressive beta"
-                            aria-describedby="expressiveBetaNote"
-                          >
-                            Beta
-                          </button>
-                          <span id="expressiveBetaNote" role="tooltip" hidden>
-                            Expressive is ready to use. Some styles and
-                            animations may still change as we finish the design.
-                          </span>
-                        </span>
                       </div>
                       <small id="expressiveStyleDescription"
                         >Bolder shapes and springier motion</small

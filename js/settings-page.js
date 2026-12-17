@@ -520,33 +520,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const themeSelect = document.getElementById("themeSelect");
   const modeToggle = document.getElementById("materialYouToggle");
   const styles = document.getElementById("materialYouStyles");
-  const badge = document.getElementById("expressiveBetaBadge");
-  const note = document.getElementById("expressiveBetaNote");
-  const betaHelp = badge.parentElement;
-  const closeBetaNote = () => {
-    note.hidden = true;
-  };
-
-  betaHelp.addEventListener("pointerenter", (event) => {
-    if (event.pointerType === "mouse") note.hidden = false;
-  });
-  betaHelp.addEventListener("pointerleave", (event) => {
-    if (event.pointerType === "mouse" && !badge.matches(":focus-visible"))
-      closeBetaNote();
-  });
-  badge.addEventListener("focus", () => {
-    if (badge.matches(":focus-visible")) note.hidden = false;
-  });
-  badge.addEventListener("blur", closeBetaNote);
-  badge.addEventListener("click", () => {
-    note.hidden = false;
-  });
-  document.addEventListener("pointerdown", (event) => {
-    if (!note.hidden && !betaHelp.contains(event.target)) closeBetaNote();
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeBetaNote();
-  });
   const themeHelp = document.getElementById("themePickerHelp");
   const regularThemeHelp = themeHelp.textContent;
   const themeOptions = Array.from(
@@ -568,13 +541,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     return settings.theme === "material-you" ? "expressive" : "natural";
   };
 
+  const materialColorMode = (settings) =>
+    ["system", "light", "dark", "amoled"].includes(settings.materialYouMode)
+      ? settings.materialYouMode
+      : "dark";
+
   const syncThemeControls = (settings) => {
     const enabled = settings.theme === "material-you";
     modeToggle.checked = enabled;
     styles.hidden = !enabled;
-    if (!enabled) closeBetaNote();
-    styles.querySelector(`input[value="${materialStyle(settings)}"]`).checked =
-      true;
+    styles.querySelector(
+      `input[name="materialYouStyle"][value="${materialStyle(settings)}"]`,
+    ).checked = true;
+    styles.querySelector(
+      `input[name="materialYouMode"][value="${materialColorMode(settings)}"]`,
+    ).checked = true;
     themeHelp.textContent = enabled
       ? "Turn off Material You below to choose a theme."
       : regularThemeHelp;
@@ -592,11 +573,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       previousTheme,
       theme: modeToggle.checked ? "material-you" : previousTheme,
       materialYouStyle: materialStyle(settings),
+      materialYouMode: materialColorMode(settings),
     });
   });
   styles.addEventListener("change", (event) => {
     if (modeToggle.checked && event.target.name === "materialYouStyle") {
       autoSaveSettings({ materialYouStyle: event.target.value });
+    } else if (modeToggle.checked && event.target.name === "materialYouMode") {
+      autoSaveSettings({ materialYouMode: event.target.value });
     }
   });
   themeSelect.addEventListener("change", () => {

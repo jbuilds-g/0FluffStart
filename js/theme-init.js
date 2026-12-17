@@ -50,6 +50,14 @@
     "--md-sys-color-surface-container-highest",
     "--md-sys-color-outline",
     "--md-sys-color-outline-variant",
+    "--md-sys-color-error",
+    "--md-sys-color-on-error",
+    "--md-sys-color-error-container",
+    "--md-sys-color-on-error-container",
+    "--md-sys-color-positive",
+    "--md-sys-color-inverse-surface",
+    "--md-sys-color-inverse-on-surface",
+    "--md-sys-color-inverse-primary",
   ];
 
   const SAFE_COLOR_RE =

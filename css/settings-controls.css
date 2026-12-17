@@ -167,11 +167,8 @@
 /* Material You overrides the generic dropdown surface globally.
    Visual pickers must keep their transparent track instead of becoming a
    large rounded background panel. Theme labels also remain visible. */
-body:is(.material-you, .material-you-natural)
-  .settings-page-shell
-  .clock-style-picker
-  .select-dropdown,
-body:is(.material-you, .material-you-natural)
+body.material-you .settings-page-shell .clock-style-picker .select-dropdown,
+body.material-you
   .settings-page-shell
   .clock-style-picker
   .select-dropdown.hidden {
@@ -1194,40 +1191,6 @@ body.material-you #data button.secondary:focus-visible {
   position: absolute;
   inset: 0;
 }
-.material-beta-help {
-  position: relative;
-}
-#expressiveBetaBadge {
-  display: inline-block;
-  width: auto;
-  min-height: 24px;
-  margin: 0;
-  padding: 2px 8px;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--text);
-  font: 600 0.75rem/1.2 var(--font-main);
-  cursor: help;
-}
-#expressiveBetaBadge:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-#expressiveBetaNote {
-  position: absolute;
-  z-index: 2;
-  inset-inline-end: 0;
-  bottom: 100%;
-  width: min(13rem, 65vw);
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--text);
-  text-align: start;
-  font: normal 0.8125rem/1.4 var(--font-main);
-}
 .material-style-card small {
   color: var(--dim);
 }
@@ -1245,11 +1208,113 @@ body.material-you #data button.secondary:focus-visible {
   height: 1px;
   opacity: 0;
 }
+.material-mode-group {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.material-mode-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--dim);
+}
+.material-mode-options {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: min(var(--radius), 20px);
+  background: var(--card);
+}
+.material-mode-option {
+  --seg-inner: 6px;
+  --seg-outer: min(calc(var(--radius) - 2px), 16px);
+  --seg-left: var(--seg-inner);
+  --seg-right: var(--seg-inner);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 13px;
+  border-radius: var(--seg-left) var(--seg-right) var(--seg-right)
+    var(--seg-left);
+  color: var(--dim);
+  background: var(--card-hover);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-radius 220ms ease-out,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.material-mode-option:first-child {
+  --seg-left: var(--seg-outer);
+}
+.material-mode-option:last-child {
+  --seg-right: var(--seg-outer);
+}
+.material-mode-option:hover {
+  color: var(--text);
+  background: var(--interactive-bg-alpha);
+}
+.material-mode-option:has(input:checked) {
+  --seg-left: var(--seg-outer);
+  --seg-right: var(--seg-outer);
+  background: var(--accent);
+  color: var(--bg);
+}
+.material-mode-option:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+body.material-you .material-mode-options {
+  gap: 2px;
+  padding: 3px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--md-sys-color-surface-container-high, var(--card));
+}
+body.material-you .material-mode-option {
+  --seg-inner: 6px;
+  --seg-outer: 9999px;
+  color: var(--md-sys-color-on-surface-variant, var(--dim));
+  background: var(--md-sys-color-surface-container-highest, var(--card-hover));
+  transition:
+    border-radius 340ms
+      var(--md-sys-motion-spatial-default, cubic-bezier(0.34, 1.45, 0.64, 1)),
+    background-color 180ms
+      var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1)),
+    color 180ms var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1));
+}
+body.material-you .material-mode-option:active {
+  --seg-left: 5px;
+  --seg-right: 5px;
+}
+body.material-you .material-mode-option:has(input:checked) {
+  background: var(--md-sys-color-primary, var(--accent));
+  color: var(--md-sys-color-on-primary, var(--bg));
+}
+@media (prefers-reduced-motion: reduce) {
+  .material-mode-option,
+  body.material-you .material-mode-option {
+    transition: none;
+  }
+}
 .material-style-preview {
   display: grid;
   gap: 8px;
   width: 100%;
   min-width: 0;
+  padding: 10px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
 }
 .material-preview-search {
   display: flex;
@@ -1257,14 +1322,17 @@ body.material-you #data button.secondary:focus-visible {
   gap: 6px;
   width: 100%;
   height: 30px;
-  padding: 0 4px 0 10px;
+  padding: 0 4px 0 8px;
   box-sizing: border-box;
-  border-radius: 999px;
-  background: var(--md-sys-color-surface-container-high, var(--card-hover));
+  border-radius: 7px;
+  background: var(--card-hover);
   border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
 }
 .material-preview-engine {
   flex: 0 0 auto;
+  padding-right: 6px;
+  border-right: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
   font-size: 12px;
   font-weight: 700;
   color: var(--text);
@@ -1288,7 +1356,7 @@ body.material-you #data button.secondary:focus-visible {
   flex: 0 0 22px;
   width: 22px;
   height: 22px;
-  border-radius: 999px;
+  border-radius: 6px;
   color: var(--accent);
 }
 .material-preview-submit .icon-mask {
@@ -1307,11 +1375,13 @@ body.material-you #data button.secondary:focus-visible {
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: 40%;
   font-size: 11px;
   font-weight: 700;
   color: var(--accent);
-  background: var(--md-sys-color-surface-container, var(--card-hover));
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
 }
 .material-preview-pill {
   display: inline-flex;
@@ -1321,10 +1391,10 @@ body.material-you #data button.secondary:focus-visible {
   padding: 0 10px;
   border-radius: 7px;
   font-size: 10px;
-  font-weight: 600;
-  color: var(--text);
-  background: var(--card-hover);
-  border: 1px solid var(--border);
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--accent);
+  border: none;
 }
 .material-preview-switch {
   position: relative;
@@ -1335,17 +1405,22 @@ body.material-you #data button.secondary:focus-visible {
   height: 18px;
   padding: 2px;
   box-sizing: border-box;
-  border-radius: 999px;
+  border-radius: 7px;
   background: var(--accent);
 }
 .material-preview-switch-thumb {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 12px;
-  height: 12px;
-  border-radius: 999px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
   background: var(--bg);
+  color: var(--accent);
+}
+.material-preview-switch-thumb .icon-check {
+  width: 9px;
+  height: 9px;
 }
 .material-style-card:has([value="natural"]) {
   font-family:
@@ -1366,37 +1441,52 @@ body.material-you #data button.secondary:focus-visible {
     "GRAD" 80,
     "ROND" 100;
 }
-.material-style-card:has([value="expressive"]) .material-preview-search {
+.material-style-card:has([value="expressive"]) .material-style-preview {
+  border-radius: 14px;
+  background: var(--md-sys-color-surface, var(--bg));
   border-color: var(--md-sys-color-outline-variant, var(--border));
 }
+.material-style-card:has([value="expressive"]) .material-preview-search {
+  border-radius: 999px;
+  background: var(--md-sys-color-surface-container-high, var(--card-hover));
+  border-color: var(--md-sys-color-outline-variant, var(--border));
+  box-shadow: none;
+}
+.material-style-card:has([value="expressive"]) .material-preview-engine {
+  border-right: 0;
+  padding-right: 0;
+}
 .material-style-card:has([value="expressive"]) .material-preview-submit {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
+  border-radius: 999px;
+  background: var(
+    --md-sys-color-primary-container,
+    color-mix(in srgb, var(--accent) 26%, var(--card))
+  );
+  color: var(--md-sys-color-on-primary-container, var(--text));
 }
 .material-style-card:has([value="expressive"]) .material-preview-tile {
-  border-radius: 9px;
+  border-radius: 7px;
   color: var(--md-sys-color-primary, var(--accent));
   background: var(--md-sys-color-surface-container-high, var(--card-hover));
-  border: 1px solid
-    color-mix(
-      in srgb,
-      var(--md-sys-color-outline-variant, var(--border)) 70%,
-      transparent
-    );
+  border: none;
+  box-shadow: none;
 }
 .material-style-card:has([value="expressive"]) .material-preview-pill {
   border-radius: 999px;
   border-color: transparent;
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
+  background: var(--md-sys-color-primary, var(--accent));
+  color: var(--md-sys-color-on-primary, var(--bg));
+  font-weight: 700;
 }
 .material-style-card:has([value="expressive"]) .material-preview-switch {
+  border-radius: 999px;
   background: var(--md-sys-color-primary, var(--accent));
 }
 .material-style-card:has([value="expressive"]) .material-preview-switch-thumb {
   width: 14px;
   height: 14px;
   background: var(--md-sys-color-on-primary, var(--bg));
+  color: var(--md-sys-color-primary, var(--accent));
 }
 .material-style-card:has([value="expressive"])
   .material-preview-switch-thumb
@@ -1534,32 +1624,6 @@ html.settings-page
   background: var(--card-hover);
   border-color: var(--accent);
   color: var(--accent);
-}
-
-body.material-you-natural
-  .settings-page-shell
-  .scrollable-picker
-  button.picker-arrow:not([hidden]),
-html.settings-page
-  body.material-you-natural
-  :is(.settings-page-shell, .settings-search)
-  button.vertical-scroll-arrow:not([hidden]) {
-  background: var(--md-sys-color-surface-container-highest, var(--card));
-  border-color: var(--border);
-  border-radius: 9999px;
-  color: var(--accent);
-}
-body.material-you-natural
-  .settings-page-shell
-  .scrollable-picker
-  button.picker-arrow:hover,
-html.settings-page
-  body.material-you-natural
-  :is(.settings-page-shell, .settings-search)
-  button.vertical-scroll-arrow:hover {
-  background: var(--card-hover);
-  border-color: var(--accent);
-  color: var(--text);
 }
 
 body.material-you

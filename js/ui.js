@@ -760,17 +760,23 @@ export async function clearBackground() {
 }
 
 function applyThemeClass(settings) {
-  const previousTheme = document.body.dataset.themeClass;
-  if (previousTheme) document.body.classList.remove(previousTheme);
-  const theme =
-    settings.theme === "material-you" && settings.materialYouStyle === "natural"
-      ? "material-you-natural"
-      : typeof settings.theme === "string" &&
-          /^[a-z0-9-]+$/.test(settings.theme)
-        ? settings.theme
-        : "dark";
-  document.body.classList.add(theme);
-  document.body.dataset.themeClass = theme;
+  document.body.classList.remove(
+    ...(document.body.dataset.themeClass
+      ? [document.body.dataset.themeClass]
+      : []),
+    "material-you",
+    "material-you-natural",
+  );
+  const baseTheme =
+    typeof settings.theme === "string" && /^[a-z0-9-]+$/.test(settings.theme)
+      ? settings.theme
+      : "dark";
+  const isNatural =
+    baseTheme === "material-you" && settings.materialYouStyle === "natural";
+
+  const themeClass = isNatural ? "material-you-natural" : baseTheme;
+  document.body.classList.add(themeClass);
+  document.body.dataset.themeClass = themeClass;
 }
 
 export async function autoSaveSettings(updates) {

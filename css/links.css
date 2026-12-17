@@ -202,28 +202,11 @@ body.material-you .link-item:active {
   transform: none;
 }
 
-body.material-you-natural .link-icon-circle {
-  border-radius: var(--md-sys-shape-corner-large, 16px);
-  background-color: var(--md-sys-color-surface-container);
-  border: none;
-  box-shadow: var(--md-sys-elevation-level1-shadow);
-  transition:
-    transform 300ms cubic-bezier(0.2, 0, 0, 1),
-    border-radius 300ms cubic-bezier(0.2, 0, 0, 1),
-    background-color 200ms ease,
-    box-shadow 200ms ease;
-}
-
 body.material-you .link-icon-circle {
-  border-radius: var(--md-sys-shape-corner-large, 16px);
+  border-radius: 28%;
   background-color: var(--md-sys-color-surface-container-high);
-  border: 1px solid
-    color-mix(
-      in srgb,
-      var(--md-sys-color-outline-variant, var(--border)) 60%,
-      transparent
-    );
-  box-shadow: var(--md-sys-elevation-level1-shadow);
+  border: none;
+  box-shadow: var(--md-sys-elevation-level0-shadow);
   transition:
     transform 320ms
       var(--md-sys-motion-spatial-fast, cubic-bezier(0.34, 1.56, 0.64, 1)),
@@ -237,28 +220,22 @@ body.material-you .link-icon-circle {
       var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1));
 }
 
+body.material-you .link-item.is-folder .link-icon-circle {
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
 body.material-you .link-acronym {
   color: var(--md-sys-color-primary, var(--accent));
 }
 
 /* Expressive Morphing: Circle Morph + Scale + Contrast Invert */
-body.material-you-natural .link-item:hover .link-icon-circle {
-  border-radius: 50%;
-  background-color: var(--accent);
-  transform: scale(1.08);
-  box-shadow: var(--md-sys-elevation-level3-shadow);
-}
-
 body.material-you .link-item:hover .link-icon-circle {
   border-radius: 50%;
   background-color: var(--md-sys-color-primary, var(--accent));
   border-color: transparent;
   transform: scale(1.08);
   box-shadow: var(--md-sys-elevation-level3-shadow);
-}
-
-body.material-you-natural .link-item:hover .link-icon-circle span {
-  color: var(--bg) !important;
 }
 
 body.material-you .link-item:hover .link-icon-circle span {
@@ -532,20 +509,6 @@ body.material-you .link-edit-overlay {
     background: var(--card-hover);
     border-color: var(--accent);
     color: var(--accent);
-  }
-
-  body.material-you-natural:not(.force-desktop-mode)
-    button.link-row-arrow:not([hidden]) {
-    background: var(--md-sys-color-surface-container-highest, var(--card));
-    border-color: var(--border);
-    border-radius: 9999px;
-    color: var(--accent);
-  }
-  body.material-you-natural:not(.force-desktop-mode)
-    button.link-row-arrow:hover {
-    background: var(--card-hover);
-    border-color: var(--accent);
-    color: var(--text);
   }
 
   body.material-you:not(.force-desktop-mode)
@@ -848,9 +811,3 @@ body.material-you .back-pill-sub:active {
 }
 
 /* Drag and drop rules moved to modal.css */
-
-@media (prefers-reduced-motion: reduce) {
-  body.material-you-natural .link-icon-circle {
-    transition: none;
-  }
-}
