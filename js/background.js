@@ -29,6 +29,28 @@ function sanitizeUrl(url) {
   return `https://${trimmed}`;
 }
 
+function normalizeUrlForCompare(raw) {
+  if (typeof raw !== "string") return "";
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  try {
+    const withScheme = /^[a-z0-9+-.]+:/i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
+    const parsed = new URL(withScheme);
+    const host = parsed.host.toLowerCase().replace(/^www\./, "");
+    const pathname =
+      parsed.pathname.length > 1
+        ? parsed.pathname.replace(/\/+$/, "")
+        : parsed.pathname === "/"
+          ? ""
+          : parsed.pathname;
+    return `${parsed.protocol.toLowerCase()}//${host}${pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return trimmed.toLowerCase().replace(/\/+$/, "");
+  }
+}
+
 function parseStoredValue(raw, fallback) {
   if (raw === undefined || raw === null) return fallback;
   try {
@@ -76,6 +98,21 @@ async function saveLink(payload) {
   const res = await ext.storage.local.get([STORAGE_KEYS.links]);
   const parsed = parseStoredValue(res[STORAGE_KEYS.links], []);
   const links = Array.isArray(parsed) ? [...parsed] : [];
+
+  const normalizedCandidate = normalizeUrlForCompare(cleanUrl);
+  const duplicate = links.find(
+    (item) =>
+      item &&
+      item.isFolder !== true &&
+      item.url &&
+      normalizeUrlForCompare(item.url) === normalizedCandidate,
+  );
+  if (duplicate) {
+    return {
+      ok: false,
+      error: `Already exists as "${duplicate.name}".`,
+    };
+  }
 
   let targetParentId =
     typeof payload?.parentId === "string" && payload.parentId
