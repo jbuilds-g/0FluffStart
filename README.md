@@ -23,6 +23,7 @@
 
 - **Desktop:** A fully integrated browser extension (Manifest V3) or standalone start page.
 - **Mobile & Web:** A high-performance **Progressive Web App (PWA)** with offline support and native installation on mobile devices.
+- **[0FluffStart Clipper](https://github.com/jbuilds-g/0fluffstart-clipper):** An optional companion extension for Chrome and Firefox that saves the current page to the dashboard or a folder using local, authorized extension messaging. Requires the browser extension, not the standalone PWA.
 
 ---
 

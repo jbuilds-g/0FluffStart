@@ -2,12 +2,55 @@ const ext = globalThis.browser ?? globalThis.chrome;
 
 const STORAGE_KEYS = {
   links: "0fluff_links",
-  settings: "0fluff_settings",
 };
 
-// Optional: add your companion extension's Chrome/Firefox ID(s) here to restrict access.
-// Leave empty during local development to allow any installed companion build.
-const ALLOWED_COMPANION_IDS = new Set([]);
+// Only the official Chrome and Firefox Clipper builds may read or save links.
+const ALLOWED_COMPANION_IDS = new Set([
+  "mdbaflkjkgdbhpcgfdndlpihgmikmdlm",
+  "0fluffstart-clipper@extension.local",
+]);
+
+const RESTRICTED_PROTOCOL =
+  /^(?:chrome|edge|brave|opera|vivaldi|chrome-extension|moz-extension|about|view-source|devtools):/i;
+
+let pendingSave = Promise.resolve();
+
+function withStorageLock(action) {
+  if (globalThis.navigator?.locks) {
+    return navigator.locks.request("0fluffstart-storage", action);
+  }
+  // Serialize background saves if the Web Locks API is unavailable.
+  const write = pendingSave.then(action);
+  pendingSave = write.catch(() => {});
+  return write;
+}
+
+function isRestrictedUrl(raw) {
+  if (typeof raw !== "string") return false;
+  const trimmed = raw.trim();
+  if (RESTRICTED_PROTOCOL.test(trimmed)) return true;
+
+  try {
+    const withScheme = /^[a-z0-9+-.]+:/i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
+    const parsed = new URL(withScheme);
+    const host = parsed.hostname
+      .toLowerCase()
+      .replace(/^www\./, "")
+      .replace(/\.$/, "");
+    const pathname = parsed.pathname.toLowerCase();
+    return (
+      RESTRICTED_PROTOCOL.test(parsed.protocol) ||
+      host === "chromewebstore.google.com" ||
+      host === "addons.mozilla.org" ||
+      (host === "chrome.google.com" &&
+        (pathname === "/webstore" || pathname.startsWith("/webstore/")))
+    );
+  } catch {
+    return false;
+  }
+}
 
 function generateId() {
   if (typeof crypto?.randomUUID === "function") {
@@ -74,13 +117,37 @@ async function getState() {
         }))
     : [];
 
+  const existingLinks = Array.isArray(links)
+    ? links
+        .filter(
+          (item) =>
+            item &&
+            item.isFolder !== true &&
+            typeof item.url === "string" &&
+            item.url.trim(),
+        )
+        .map(({ name, url, parentId }) => ({
+          name,
+          url,
+          parentId: parentId || null,
+        }))
+    : [];
+
   return {
     ok: true,
     folders,
+    existingLinks,
   };
 }
 
 async function saveLink(payload) {
+  if (isRestrictedUrl(payload?.url)) {
+    return {
+      ok: false,
+      error: "Browser pages can't be saved directly. Enter a web URL to save instead.",
+    };
+  }
+
   const rawName = typeof payload?.name === "string" ? payload.name.trim() : "";
   const cleanUrl = sanitizeUrl(payload?.url);
   if (!cleanUrl) {
@@ -164,10 +231,7 @@ async function saveLink(payload) {
 }
 
 ext.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
-  if (
-    ALLOWED_COMPANION_IDS.size > 0 &&
-    (!sender?.id || !ALLOWED_COMPANION_IDS.has(sender.id))
-  ) {
+  if (!ALLOWED_COMPANION_IDS.has(sender?.id)) {
     sendResponse({ ok: false, error: "Unauthorized sender." });
     return false;
   }
@@ -177,7 +241,7 @@ ext.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
       if (message?.type === "GET_STATE") {
         sendResponse(await getState());
       } else if (message?.type === "SAVE_LINK") {
-        sendResponse(await saveLink(message.payload));
+        sendResponse(await withStorageLock(() => saveLink(message.payload)));
       } else {
         sendResponse({ ok: false, error: "Unknown message type." });
       }
