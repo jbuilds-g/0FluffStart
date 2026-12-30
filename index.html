@@ -220,12 +220,25 @@
       </div>
     </div>
 
-    <div id="toastContainer" class="toast-container"></div>
+    <div
+      id="toastContainer"
+      class="toast-container"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
 
-    <div class="modal" id="customDialogModal">
+    <div
+      class="modal"
+      id="customDialogModal"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="customDialogTitle"
+      aria-describedby="customDialogMessage"
+    >
       <div class="modal-content custom-dialog-content">
         <h3 id="customDialogTitle" class="custom-dialog-title">
-          Are you sure?
+          Confirm action
         </h3>
         <p id="customDialogMessage" class="custom-dialog-message"></p>
         <div class="custom-dialog-actions">

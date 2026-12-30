@@ -1630,3 +1630,86 @@ body.material-you
     transition: none;
   }
 }
+
+/* --- M3 EXPRESSIVE SETTINGS FIXES (Quick Link Manager & Search Nav) --- */
+body.material-you .quick-link-manager-launch {
+  border: 1px solid var(--md-sys-color-outline-variant, var(--border));
+  border-radius: var(--md-sys-shape-corner-large, 16px);
+  background: var(--md-sys-color-surface-container, var(--card));
+}
+body.material-you .quick-link-manager-launch .add-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 20px;
+  margin: 0;
+  border: none;
+  border-radius: var(--md-sys-shape-corner-full, 9999px);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-size: var(--md-sys-typescale-label-large-size, 0.875rem);
+  line-height: 1;
+  letter-spacing: var(--md-sys-typescale-label-large-tracking, 0.00625rem);
+  font-weight: var(--md-sys-typescale-emphasized-label-large-weight, 700);
+  white-space: nowrap;
+  box-shadow: none;
+  transition:
+    border-radius var(--md-sys-motion-spatial-fast-duration, 350ms)
+      var(--md-sys-motion-spatial-fast),
+    background-color var(--md-sys-motion-effects-fast-duration, 150ms)
+      var(--md-sys-motion-effects-fast),
+    color var(--md-sys-motion-effects-fast-duration, 150ms)
+      var(--md-sys-motion-effects-fast);
+}
+body.material-you .quick-link-manager-launch .add-link-btn:hover {
+  background: color-mix(
+    in srgb,
+    var(--md-sys-color-on-secondary-container) 8%,
+    var(--md-sys-color-secondary-container)
+  );
+  color: var(--md-sys-color-on-secondary-container);
+}
+body.material-you .quick-link-manager-launch .add-link-btn:active {
+  border-radius: var(--md-sys-shape-corner-small, 8px);
+}
+
+/* M3 Expressive "Search Settings" button (sidebar) */
+body.material-you .settings-section-nav .settings-search-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 40px;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 0 16px;
+  gap: 8px;
+  border: none;
+  border-radius: var(--md-sys-shape-corner-full, 9999px);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-size: var(--md-sys-typescale-label-large-size, 0.875rem);
+  line-height: 1;
+  font-weight: var(--md-sys-typescale-label-large-weight, 500);
+  box-shadow: none;
+  transition:
+    border-radius var(--md-sys-motion-spatial-fast-duration, 350ms)
+      var(--md-sys-motion-spatial-fast),
+    background-color var(--md-sys-motion-effects-fast-duration, 150ms)
+      var(--md-sys-motion-effects-fast),
+    transform var(--md-sys-motion-spatial-fast-duration, 350ms)
+      var(--md-sys-motion-spatial-fast);
+}
+body.material-you .settings-section-nav .settings-search-nav:hover {
+  background: color-mix(
+    in srgb,
+    var(--md-sys-color-on-primary-container) 8%,
+    var(--md-sys-color-primary-container)
+  );
+  color: var(--md-sys-color-on-primary-container);
+}
+body.material-you .settings-section-nav .settings-search-nav:active {
+  border-radius: var(--md-sys-shape-corner-small, 8px);
+  transform: scale(0.97);
+}

@@ -774,9 +774,13 @@ function applyThemeClass(settings) {
   const isNatural =
     baseTheme === "material-you" && settings.materialYouStyle === "natural";
 
-  const themeClass = isNatural ? "material-you-natural" : baseTheme;
-  document.body.classList.add(themeClass);
-  document.body.dataset.themeClass = themeClass;
+  document.body.classList.add(baseTheme);
+  if (isNatural) {
+    document.body.classList.add("material-you-natural");
+  }
+  document.body.dataset.themeClass = isNatural
+    ? "material-you-natural"
+    : baseTheme;
 }
 
 export async function autoSaveSettings(updates) {

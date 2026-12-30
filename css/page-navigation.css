@@ -3,7 +3,7 @@
   position: fixed;
   top: max(16px, env(safe-area-inset-top));
   right: calc(max(16px, env(safe-area-inset-right)) + 12px);
-  z-index: 1000;
+  z-index: var(--z-floating, 50);
   display: flex;
   align-items: center;
   gap: 3px;
@@ -24,7 +24,7 @@
   min-height: 34px;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: max(6px, calc(var(--radius) * 0.65));
+  border-radius: max(4px, calc(var(--radius) - 5px));
   color: var(--dim);
   text-decoration: none;
   white-space: nowrap;
@@ -48,30 +48,104 @@
   background: color-mix(in srgb, var(--accent) 12%, var(--card));
   border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
 }
-@media (max-width: 520px) {
+
+/* M3 Expressive Connected Button Group (outer full, inner 8px, 2px gap) */
+body.material-you .page-navigation {
+  gap: 2px;
+  padding: 0;
+  border: none;
+  border-radius: var(--md-sys-shape-corner-full, 9999px);
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.material-you .page-navigation a {
+  position: relative;
+  min-height: 40px;
+  padding-inline: 16px;
+  border: none;
+  border-radius: var(--md-sys-shape-corner-small, 8px);
+  background: var(--md-sys-color-surface-container-high, var(--card));
+  color: var(--md-sys-color-on-surface-variant, var(--dim));
+  font-size: var(--md-sys-typescale-label-large-size, 0.875rem);
+  line-height: var(--md-sys-typescale-label-large-line-height, 1.25rem);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking, 0.00625rem);
+  font-weight: var(--md-sys-typescale-label-large-weight, 500);
+  transition:
+    color var(--md-sys-motion-effects-fast-duration, 150ms)
+      var(--md-sys-motion-effects-fast),
+    background-color var(--md-sys-motion-effects-fast-duration, 150ms)
+      var(--md-sys-motion-effects-fast),
+    border-radius var(--md-sys-motion-spatial-fast-duration, 350ms)
+      var(--md-sys-motion-spatial-fast);
+}
+body.material-you .page-navigation a:first-child {
+  border-start-start-radius: var(--md-sys-shape-corner-full, 9999px);
+  border-end-start-radius: var(--md-sys-shape-corner-full, 9999px);
+}
+body.material-you .page-navigation a:last-child {
+  border-start-end-radius: var(--md-sys-shape-corner-full, 9999px);
+  border-end-end-radius: var(--md-sys-shape-corner-full, 9999px);
+}
+body.material-you .page-navigation a:hover {
+  color: var(--md-sys-color-on-surface, var(--text));
+  background: color-mix(
+    in srgb,
+    var(--md-sys-color-on-surface) 8%,
+    var(--md-sys-color-surface-container-high, var(--card))
+  );
+}
+body.material-you .page-navigation a:active {
+  border-radius: var(--md-sys-shape-corner-small, 8px);
+}
+body.material-you .page-navigation a[aria-current="page"] {
+  border-radius: var(--md-sys-shape-corner-full, 9999px);
+  color: var(--md-sys-color-on-secondary-container);
+  background: var(--md-sys-color-secondary-container);
+  font-weight: var(--md-sys-typescale-emphasized-label-large-weight, 700);
+}
+body.material-you .page-navigation a:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+/* Keep navigation pinned at the TOP on mobile so it never blocks settings nav */
+@media (max-width: 599px) {
   .page-navigation {
     top: max(10px, env(safe-area-inset-top));
-    right: calc(max(10px, env(safe-area-inset-right)) + 12px);
+    right: calc(max(10px, env(safe-area-inset-right)) + 8px);
     left: max(10px, env(safe-area-inset-left));
     justify-content: center;
     width: max-content;
     margin-left: auto;
-    gap: 1px;
+    gap: 2px;
     padding: 4px;
   }
   .page-navigation a {
-    min-height: 32px;
-    padding-inline: 9px;
-    font-size: 0.72rem;
+    min-height: 36px;
+    padding-inline: 11px;
+    font-size: 0.76rem;
+  }
+  body.material-you .page-navigation {
+    padding: 0;
+    gap: 2px;
+  }
+  body.material-you .page-navigation a {
+    min-height: 38px;
+    padding-inline: 14px;
+    font-size: var(--md-sys-typescale-label-medium-size, 0.75rem);
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .page-navigation a {
     transition: none;
   }
 }
 
-/* Reserve space so the fixed navigation never covers page content. */
+/* Reserve space so the fixed top navigation never covers page content. */
 .quick-links-page {
   padding-top: 96px;
 }

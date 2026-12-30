@@ -128,10 +128,13 @@
       if (!document.body) return;
 
       document.body.classList.remove(...THEMES, "material-you-natural");
-      const themeClass =
-        theme === "material-you" && natural ? "material-you-natural" : theme;
+      const themeClass = theme;
       document.body.classList.add(themeClass);
-      document.body.dataset.themeClass = themeClass;
+      if (theme === "material-you" && natural) {
+        document.body.classList.add("material-you-natural");
+      }
+      document.body.dataset.themeClass =
+        theme === "material-you" && natural ? "material-you-natural" : theme;
 
       if (theme === "material-you" && palette) {
         for (const [key, value] of Object.entries(palette)) {

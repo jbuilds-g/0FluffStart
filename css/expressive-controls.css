@@ -4,8 +4,14 @@
 
 body {
   --control-shape: min(9999px, max(0px, var(--radius, 12px)));
-  --control-motion: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --control-effects: cubic-bezier(0.2, 0, 0, 1);
+  --control-motion: var(
+    --md-sys-motion-spatial-fast,
+    cubic-bezier(0.42, 1.67, 0.21, 0.9)
+  );
+  --control-effects: var(
+    --md-sys-motion-effects-default,
+    cubic-bezier(0.34, 0.8, 0.34, 1)
+  );
 }
 
 /* --- 1. SHARED SWITCHES --- */
@@ -17,7 +23,7 @@ body .switch {
   justify-content: space-between;
   gap: 10px;
   width: 100%;
-  min-height: 40px;
+  min-height: 48px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -63,8 +69,8 @@ body .switch-thumb {
 }
 body .switch-thumb .icon-check {
   display: block !important;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   background: currentColor;
   opacity: 0;
   transform: scale(0.65);
@@ -256,7 +262,7 @@ body .settings-page-shell .shadow-input-error:not([hidden]) {
   width: max-content;
   max-width: 180px;
   padding: 4px 7px;
-  border: 1px solid var(--danger, #c44);
+  border: 1px solid var(--md-sys-color-error, #b3261e);
   border-radius: 4px;
   background: var(--card);
   color: var(--danger, #c44);
@@ -634,4 +640,31 @@ body.material-you .field::after {
   body.material-you input[type="radio"]::after {
     transition: none !important;
   }
+}
+
+body.material-you .slider-track-active {
+  background: var(--md-sys-color-primary, var(--accent));
+}
+body.material-you .slider-track-inactive {
+  background-color: var(--md-sys-color-secondary-container, var(--card-hover));
+  background-image: radial-gradient(
+    circle at calc(100% - 8px) 50%,
+    var(--md-sys-color-primary, var(--accent)) 2px,
+    transparent 2.5px
+  );
+}
+body.material-you .slider-thumb {
+  background: var(--md-sys-color-primary, var(--accent));
+}
+body.material-you .switch:has(input:checked) .switch-track {
+  border-color: var(--md-sys-color-primary, var(--accent));
+  background: var(--md-sys-color-primary, var(--accent));
+}
+body.material-you .switch:has(input:checked) .switch-thumb {
+  background: var(--md-sys-color-on-primary, var(--bg));
+  color: var(--md-sys-color-on-primary-container, var(--accent));
+}
+body.material-you .switch-track {
+  border-color: var(--md-sys-color-outline, var(--border));
+  background: var(--md-sys-color-surface-container-highest, var(--card-hover));
 }

@@ -1,5 +1,3 @@
-@import "mobile.css";
-@import "custom-scrollbar.css";
 @import "variables.css";
 @import "base.css";
 @import "layout.css";
@@ -10,3 +8,5 @@
 @import "utilities.css";
 @import "expressive-controls.css";
 @import "material-typography.css";
+@import "custom-scrollbar.css";
+@import "mobile.css";

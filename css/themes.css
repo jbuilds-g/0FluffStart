@@ -173,14 +173,24 @@ body.material-you {
    */
   --radius: 28px;
 
-  /* MD3 Shape Tokens Scale */
+  /* MD3 Expressive Shape Scale (10 steps) */
   --md-sys-shape-corner-none: 0px;
   --md-sys-shape-corner-extra-small: 4px;
   --md-sys-shape-corner-small: 8px;
   --md-sys-shape-corner-medium: 12px;
   --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-large-increased: 20px;
   --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-extra-large-increased: 32px;
+  --md-sys-shape-corner-extra-extra-large: 48px;
   --md-sys-shape-corner-full: 9999px;
+
+  /* MD3 State Layer Opacity Tokens */
+  --md-sys-state-hover-opacity: 0.08;
+  --md-sys-state-focus-opacity: 0.1;
+  --md-sys-state-pressed-opacity: 0.1;
+  --md-sys-state-disabled-content-opacity: 0.38;
+  --md-sys-state-disabled-container-opacity: 0.12;
 
   /* MD3 Color Role Fallbacks (overridden inline by MaterialYouEngine) */
   --md-sys-color-primary: var(--accent);
@@ -199,7 +209,7 @@ body.material-you {
     var(--card-hover)
   );
   --md-sys-color-on-secondary-container: var(--text);
-  --md-sys-color-tertiary: var(--accent);
+  --md-sys-color-tertiary: color-mix(in srgb, var(--accent) 70%, #b388ff);
   --md-sys-color-on-tertiary: var(--bg);
   --md-sys-color-tertiary-container: color-mix(
     in srgb,
@@ -223,7 +233,11 @@ body.material-you {
 
   /* Map MD3 Surfaces to the Dynamic Extracted Palette */
   --md-sys-color-surface-container-lowest: var(--bg);
-  --md-sys-color-surface-container-low: var(--card);
+  --md-sys-color-surface-container-low: color-mix(
+    in srgb,
+    var(--card) 85%,
+    var(--bg)
+  );
   --md-sys-color-surface-container: var(--card);
   --md-sys-color-surface-container-high: var(--card-hover);
   --md-sys-color-surface-container-highest: color-mix(
@@ -232,7 +246,7 @@ body.material-you {
     var(--text)
   );
 
-  /* MD3 Elevation Shadows */
+  /* MD3 Elevation Shadows (Levels 0-5) */
   --md-sys-elevation-level0-shadow: none;
   --md-sys-elevation-level1-shadow:
     0px 1px 3px 1px rgba(0, 0, 0, 0.15), 0px 1px 2px 0px rgba(0, 0, 0, 0.3);
@@ -240,40 +254,51 @@ body.material-you {
     0px 2px 6px 2px rgba(0, 0, 0, 0.15), 0px 1px 2px 0px rgba(0, 0, 0, 0.3);
   --md-sys-elevation-level3-shadow:
     0px 4px 8px 3px rgba(0, 0, 0, 0.15), 0px 1px 3px 0px rgba(0, 0, 0, 0.3);
+  --md-sys-elevation-level4-shadow:
+    0px 6px 10px 4px rgba(0, 0, 0, 0.15), 0px 2px 3px 0px rgba(0, 0, 0, 0.3);
+  --md-sys-elevation-level5-shadow:
+    0px 8px 12px 6px rgba(0, 0, 0, 0.15), 0px 4px 4px 0px rgba(0, 0, 0, 0.3);
 
-  /* MD3 Expressive Motion Tokens (Spatial vs. Effects) */
-  --md-sys-motion-spatial-fast: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --md-sys-motion-spatial-default: cubic-bezier(0.34, 1.45, 0.64, 1);
-  --md-sys-motion-spatial-slow: cubic-bezier(0.28, 1.35, 0.56, 1);
-  --md-sys-motion-effects-fast: cubic-bezier(0.2, 0, 0, 1);
-  --md-sys-motion-effects-default: cubic-bezier(0.2, 0, 0, 1);
-  --md-sys-motion-effects-slow: cubic-bezier(0.2, 0, 0, 1);
+  /* MD3 Expressive Motion Tokens (official web spring fallback curves) */
+  --md-sys-motion-spatial-fast: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  --md-sys-motion-spatial-fast-duration: 350ms;
+  --md-sys-motion-spatial-default: cubic-bezier(0.38, 1.21, 0.22, 1);
+  --md-sys-motion-spatial-default-duration: 500ms;
+  --md-sys-motion-spatial-slow: cubic-bezier(0.39, 1.29, 0.35, 0.98);
+  --md-sys-motion-spatial-slow-duration: 650ms;
+  --md-sys-motion-effects-fast: cubic-bezier(0.31, 0.94, 0.34, 1);
+  --md-sys-motion-effects-fast-duration: 150ms;
+  --md-sys-motion-effects-default: cubic-bezier(0.34, 0.8, 0.34, 1);
+  --md-sys-motion-effects-default-duration: 200ms;
+  --md-sys-motion-effects-slow: cubic-bezier(0.34, 0.88, 0.34, 1);
+  --md-sys-motion-effects-slow-duration: 300ms;
 
-  /* Interactive Alpha - Ties directly to dynamic accent color */
-  --interactive-bg-alpha: color-mix(in srgb, var(--accent) 15%, transparent);
+  /* Interactive Alpha (M3 hover state-layer aligned) */
+  --interactive-bg-alpha: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
-body.material-you-natural {
-  --font-main:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
-    sans-serif;
-  font-variation-settings: normal;
+/* Light-mode fallback error roles (overridden inline by MaterialYouEngine) */
+body.material-you[data-color-mode="light"] {
+  --md-sys-color-error: #b3261e;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #f9dedc;
+  --md-sys-color-on-error-container: #410e0b;
+}
+
+/* Natural mode stays on Material 3, using the Standard motion scheme */
+body.material-you.material-you-natural {
   --radius: 12px;
-  --control-motion: ease-out;
-  --control-effects: ease-out;
-  --interactive-bg-alpha: color-mix(in srgb, var(--accent) 12%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body.material-you {
-    --md-sys-motion-spatial-fast: var(--md-sys-motion-effects-fast);
-    --md-sys-motion-spatial-default: var(--md-sys-motion-effects-default);
-    --md-sys-motion-spatial-slow: var(--md-sys-motion-effects-slow);
-  }
+  --md-sys-motion-spatial-fast: cubic-bezier(0.27, 1.06, 0.18, 1);
+  --md-sys-motion-spatial-fast-duration: 350ms;
+  --md-sys-motion-spatial-default: cubic-bezier(0.27, 1.06, 0.18, 1);
+  --md-sys-motion-spatial-default-duration: 500ms;
+  --md-sys-motion-spatial-slow: cubic-bezier(0.27, 1.06, 0.18, 1);
+  --md-sys-motion-spatial-slow-duration: 750ms;
+  --interactive-bg-alpha: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 @supports (transition-timing-function: linear(0, 1)) {
-  body.material-you {
+  body.material-you:not(.material-you-natural) {
     --md-sys-motion-spatial-fast: linear(
       0,
       0.009,
@@ -321,6 +346,16 @@ body.material-you-natural {
       1.001 78%,
       1
     );
+  }
+}
+
+/* Reduced motion MUST come after @supports so linear() springs are overridden */
+@media (prefers-reduced-motion: reduce) {
+  body.material-you,
+  body.material-you.material-you-natural {
+    --md-sys-motion-spatial-fast: var(--md-sys-motion-effects-fast);
+    --md-sys-motion-spatial-default: var(--md-sys-motion-effects-default);
+    --md-sys-motion-spatial-slow: var(--md-sys-motion-effects-slow);
   }
 }
 
@@ -580,4 +615,18 @@ body.amoled {
   --border: #222222;
   --shadow: 0 4px 20px rgba(0, 0, 0, 1);
   background-color: #000000;
+}
+
+body.material-you .link-icon-circle {
+  transition:
+    transform var(--md-sys-motion-spatial-fast-duration, 350ms)
+      var(--md-sys-motion-spatial-fast),
+    border-radius var(--md-sys-motion-spatial-fast-duration, 350ms)
+      var(--md-sys-motion-spatial-fast),
+    background-color var(--md-sys-motion-effects-default-duration, 200ms)
+      var(--md-sys-motion-effects-default),
+    border-color var(--md-sys-motion-effects-default-duration, 200ms)
+      var(--md-sys-motion-effects-default),
+    box-shadow var(--md-sys-motion-effects-default-duration, 200ms)
+      var(--md-sys-motion-effects-default);
 }

@@ -113,9 +113,54 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     @media (max-width:900px) {
       html.settings-page .settings-modal-scroll-anchor {
-        right:calc(28px + env(safe-area-inset-right)) !important;
-        bottom:calc(118px + env(safe-area-inset-bottom)) !important;
+        right:calc(16px + env(safe-area-inset-right)) !important;
+        bottom:calc(120px + env(safe-area-inset-bottom)) !important;
       }
+    }
+
+    html.settings-page body.material-you .settings-modal-scroll-anchor {
+      width: 38px !important;
+      height: 38px !important;
+      min-width: 38px !important;
+      min-height: 38px !important;
+      border: none !important;
+      border-radius: 19px !important;
+      background: var(--md-sys-color-secondary-container) !important;
+      color: var(--md-sys-color-on-secondary-container) !important;
+      box-shadow: var(--md-sys-elevation-level2-shadow) !important;
+      transition:
+        opacity 200ms
+          var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1)),
+        border-radius 280ms
+          var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1)),
+        transform 320ms
+          var(--md-sys-motion-spatial-default, cubic-bezier(0.34, 1.45, 0.64, 1)),
+        background-color 220ms
+          var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1)),
+        color 220ms
+          var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1)),
+        box-shadow 220ms
+          var(--md-sys-motion-effects-default, cubic-bezier(0.2, 0, 0, 1)) !important;
+    }
+    html.settings-page body.material-you .settings-modal-scroll-anchor:hover {
+      background: var(--md-sys-color-primary) !important;
+      color: var(--md-sys-color-on-primary) !important;
+      border-radius: 13px !important;
+      box-shadow: var(--md-sys-elevation-level3-shadow) !important;
+      transform: scale(1.06) !important;
+    }
+    html.settings-page body.material-you .settings-modal-scroll-anchor:active {
+      border-radius: 10px !important;
+      transform: scale(0.94) !important;
+    }
+    html.settings-page body.material-you .settings-modal-scroll-anchor.hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(10px) scale(0.85) !important;
+    }
+    html.settings-page body.material-you .settings-modal-scroll-anchor:focus-visible {
+      outline: 2px solid var(--md-sys-color-primary) !important;
+      outline-offset: 2px !important;
     }
   `;
   document.head.appendChild(scrollAnchorStyle);
