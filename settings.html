@@ -209,8 +209,8 @@
                   </label>
                   <div class="setting-option-help" id="materialYouHelp">
                     <span class="icon-mask icon-help" aria-hidden="true"></span>
-                    Uses colors from the background you set in 0FluffStart to
-                    color your dashboard.
+                    Themes your dashboard using colors from your background, a
+                    preset, or a custom palette.
                   </div>
                 </div>
                 <fieldset
@@ -218,13 +218,13 @@
                   id="materialYouStyles"
                   hidden
                 >
-                  <legend>Material You style</legend>
+                  <legend>Customize Material You</legend>
                   <div
                     class="material-mode-group"
                     role="radiogroup"
-                    aria-label="Color mode"
+                    aria-label="Appearance"
                   >
-                    <span class="material-mode-label">Color mode</span>
+                    <span class="material-mode-label">Appearance</span>
                     <div class="material-mode-options">
                       <label class="material-mode-option">
                         <input
@@ -261,66 +261,142 @@
                       </label>
                     </div>
                   </div>
-                  <div class="material-style-options">
-                    <label class="material-style-card">
-                      <input
-                        type="radio"
-                        name="materialYouStyle"
-                        value="natural"
-                      />
-                      <span class="material-style-preview" aria-hidden="true">
-                        <span class="material-preview-search">
-                          <span class="material-preview-engine">G</span>
-                          <span class="material-preview-input">Search</span>
-                          <span class="material-preview-submit"
-                            ><span class="icon-mask icon-search"></span
-                          ></span>
-                        </span>
-                        <span class="material-preview-controls">
-                          <span class="material-preview-tile">A</span>
-                          <span class="material-preview-pill">Save</span>
-                          <span class="material-preview-switch">
-                            <span class="material-preview-switch-thumb"></span>
-                          </span>
-                        </span>
-                      </span>
-                      <strong>Natural</strong>
-                      <small>Classic shapes and subtle motion</small>
-                    </label>
-                    <div class="material-style-card">
-                      <input
-                        type="radio"
-                        name="materialYouStyle"
-                        value="expressive"
-                        id="expressiveStyle"
-                        aria-describedby="expressiveStyleDescription"
-                      />
-                      <span class="material-style-preview" aria-hidden="true">
-                        <span class="material-preview-search">
-                          <span class="material-preview-engine">G</span>
-                          <span class="material-preview-input">Search</span>
-                          <span class="material-preview-submit"
-                            ><span class="icon-mask icon-search"></span
-                          ></span>
-                        </span>
-                        <span class="material-preview-controls">
-                          <span class="material-preview-tile">A</span>
-                          <span class="material-preview-pill">Save</span>
-                          <span class="material-preview-switch">
-                            <span class="material-preview-switch-thumb"
-                              ><span class="icon-mask icon-check"></span
+                  <div class="material-style-grid">
+                    <div class="material-style-options">
+                      <label class="material-style-card">
+                        <input
+                          type="radio"
+                          name="materialYouStyle"
+                          value="natural"
+                        />
+                        <span class="material-style-preview" aria-hidden="true">
+                          <span class="material-preview-search">
+                            <span class="material-preview-engine">G</span>
+                            <span class="material-preview-input">Search</span>
+                            <span class="material-preview-submit"
+                              ><span class="icon-mask icon-search"></span
                             ></span>
                           </span>
+                          <span class="material-preview-controls">
+                            <span class="material-preview-tile">A</span>
+                            <span class="material-preview-pill">Save</span>
+                            <span class="material-preview-switch">
+                              <span
+                                class="material-preview-switch-thumb"
+                              ></span>
+                            </span>
+                          </span>
                         </span>
-                      </span>
-                      <div class="material-style-title">
-                        <label for="expressiveStyle"
-                          ><strong>Expressive</strong></label
+                        <strong>Natural</strong>
+                        <small>Classic shapes and subtle motion</small>
+                      </label>
+                      <div class="material-style-card">
+                        <input
+                          type="radio"
+                          name="materialYouStyle"
+                          value="expressive"
+                          id="expressiveStyle"
+                          aria-describedby="expressiveStyleDescription"
+                        />
+                        <span class="material-style-preview" aria-hidden="true">
+                          <span class="material-preview-search">
+                            <span class="material-preview-engine">G</span>
+                            <span class="material-preview-input">Search</span>
+                            <span class="material-preview-submit"
+                              ><span class="icon-mask icon-search"></span
+                            ></span>
+                          </span>
+                          <span class="material-preview-controls">
+                            <span class="material-preview-tile">A</span>
+                            <span class="material-preview-pill">Save</span>
+                            <span class="material-preview-switch">
+                              <span class="material-preview-switch-thumb"
+                                ><span class="icon-mask icon-check"></span
+                              ></span>
+                            </span>
+                          </span>
+                        </span>
+                        <div class="material-style-title">
+                          <label for="expressiveStyle"
+                            ><strong>Expressive</strong></label
+                          >
+                        </div>
+                        <small id="expressiveStyleDescription"
+                          >Bolder shapes and springier motion</small
                         >
                       </div>
-                      <small id="expressiveStyleDescription"
-                        >Bolder shapes and springier motion</small
+                    </div>
+                    <div
+                      class="material-palette-panel"
+                      id="materialPalettePanel"
+                    >
+                      <span class="material-palette-label">Color palette</span>
+                      <div class="material-palette-header">
+                        <div
+                          class="material-palette-tabs"
+                          role="tablist"
+                          aria-label="Color palette source"
+                        >
+                          <button
+                            type="button"
+                            class="material-palette-tab"
+                            role="tab"
+                            data-palette-tab="wallpaper"
+                            aria-selected="true"
+                          >
+                            Wallpaper
+                          </button>
+                          <button
+                            type="button"
+                            class="material-palette-tab"
+                            role="tab"
+                            data-palette-tab="basic"
+                            aria-selected="false"
+                          >
+                            Basic
+                          </button>
+                        </div>
+                        <label
+                          class="material-swatch-custom"
+                          title="Custom color"
+                        >
+                          <input
+                            type="color"
+                            id="materialCustomColor"
+                            value="#6750a4"
+                            aria-label="Pick a custom seed color"
+                          />
+                          <span
+                            class="material-swatch-custom-icon"
+                            aria-hidden="true"
+                            >+</span
+                          >
+                        </label>
+                      </div>
+                      <div
+                        class="material-palette-scroller scrollable-picker"
+                        id="materialPaletteScroller"
                       >
+                        <div
+                          class="material-palette-swatches"
+                          id="materialWallpaperSwatches"
+                          role="radiogroup"
+                          aria-label="Wallpaper colors"
+                        ></div>
+                        <div
+                          class="material-palette-swatches"
+                          id="materialBasicSwatches"
+                          role="radiogroup"
+                          aria-label="Basic colors"
+                          hidden
+                        ></div>
+                      </div>
+                      <small
+                        class="material-palette-hint"
+                        id="materialPaletteHint"
+                      >
+                        Extracted from your background
+                      </small>
                     </div>
                   </div>
                 </fieldset>

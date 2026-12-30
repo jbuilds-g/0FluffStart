@@ -546,6 +546,207 @@ document.addEventListener("DOMContentLoaded", async () => {
       ? settings.materialYouMode
       : "dark";
 
+  const BASIC_PRESET_HEXES = [
+    "#3b82f6", // Blue
+    "#10b981", // Emerald
+    "#8b5cf6", // Violet
+    "#f59e0b", // Amber
+    "#ef4444", // Coral
+    "#ec4899", // Rose
+  ];
+
+  const wallpaperSwatches = document.getElementById(
+    "materialWallpaperSwatches",
+  );
+  const basicSwatches = document.getElementById("materialBasicSwatches");
+  const customColorInput = document.getElementById("materialCustomColor");
+  const customColorLabel = document.querySelector(".material-swatch-custom");
+  const paletteHint = document.getElementById("materialPaletteHint");
+  const paletteScroller = document.getElementById("materialPaletteScroller");
+  const paletteTabs = Array.from(
+    document.querySelectorAll(".material-palette-tab"),
+  );
+  let activePaletteTab = null;
+  let customColorTimer = null;
+
+  const getActiveSwatchRow = () =>
+    activePaletteTab === "basic" ? basicSwatches : wallpaperSwatches;
+
+  const makePaletteArrow = (side, direction) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "picker-arrow picker-arrow-" + side;
+    button.setAttribute("aria-label", `Scroll color palettes ${side}`);
+    button.innerHTML = CHEVRON_ICON_SVG;
+    button.hidden = true;
+    button.addEventListener("click", () => {
+      const row = getActiveSwatchRow();
+      row.scrollBy({
+        left: direction * Math.max(56, row.clientWidth - 48),
+        behavior: scrollBehavior(),
+      });
+    });
+    paletteScroller.appendChild(button);
+    return button;
+  };
+  const paletteArrowLeft = makePaletteArrow("left", -1);
+  const paletteArrowRight = makePaletteArrow("right", 1);
+
+  const updatePaletteArrows = () => {
+    const row = getActiveSwatchRow();
+    paletteArrowLeft.hidden = row.scrollLeft <= 1;
+    paletteArrowRight.hidden =
+      row.scrollWidth - row.clientWidth - row.scrollLeft <= 1;
+  };
+  wallpaperSwatches.addEventListener("scroll", updatePaletteArrows, {
+    passive: true,
+  });
+  basicSwatches.addEventListener("scroll", updatePaletteArrows, {
+    passive: true,
+  });
+  new ResizeObserver(updatePaletteArrows).observe(paletteScroller);
+
+  const setPaletteTab = (tab) => {
+    activePaletteTab = tab;
+    for (const btn of paletteTabs) {
+      btn.setAttribute("aria-selected", String(btn.dataset.paletteTab === tab));
+    }
+    wallpaperSwatches.hidden = tab !== "wallpaper";
+    basicSwatches.hidden = tab !== "basic";
+    if (paletteHint) {
+      paletteHint.textContent =
+        tab === "basic"
+          ? "Choose a preset or custom color"
+          : "Extracted from your background";
+    }
+    requestAnimationFrame(updatePaletteArrows);
+  };
+
+  const makeSwatchButton = (palette, label, checked, onClick) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "material-swatch";
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", String(checked));
+    btn.setAttribute("aria-label", label);
+    btn.style.setProperty(
+      "--swatch-primary",
+      palette["--md-sys-color-primary"],
+    );
+    btn.style.setProperty(
+      "--swatch-secondary",
+      palette["--md-sys-color-secondary"],
+    );
+    btn.style.setProperty(
+      "--swatch-tertiary",
+      palette["--md-sys-color-tertiary"],
+    );
+    btn.innerHTML =
+      '<span class="icon-mask icon-check" aria-hidden="true"></span>';
+    btn.addEventListener("click", onClick);
+    return btn;
+  };
+
+  const syncPaletteSwatches = async (settings) => {
+    const { generateMaterialYouPalette, seedsFromHex } = await import(
+      "./material-you-engine.js"
+    );
+    const seedPref = settings.materialYouSeed || {
+      source: "wallpaper",
+      index: 0,
+    };
+    const mode =
+      materialColorMode(settings) === "system"
+        ? window.matchMedia("(prefers-color-scheme: light)").matches
+          ? "light"
+          : "dark"
+        : materialColorMode(settings);
+    const style = materialStyle(settings);
+
+    const candidates =
+      Array.isArray(settings.materialYouCandidates) &&
+      settings.materialYouCandidates.length
+        ? settings.materialYouCandidates
+        : [
+            {
+              primaryHue: 210,
+              secondaryHue: 242,
+              tertiaryHue: 278,
+              chroma: 0.13,
+            },
+          ];
+
+    wallpaperSwatches.innerHTML = "";
+    candidates.forEach((seeds, index) => {
+      const p = generateMaterialYouPalette(seeds, mode, style);
+      const isSelected =
+        seedPref.source === "wallpaper" && (seedPref.index ?? 0) === index;
+      wallpaperSwatches.appendChild(
+        makeSwatchButton(
+          p,
+          `Wallpaper palette ${index + 1}`,
+          isSelected,
+          () => {
+            autoSaveSettings({
+              materialYouSeed: { source: "wallpaper", index },
+            });
+          },
+        ),
+      );
+    });
+
+    basicSwatches
+      .querySelectorAll(".material-swatch")
+      .forEach((el) => el.remove());
+    BASIC_PRESET_HEXES.forEach((hex) => {
+      const p = generateMaterialYouPalette(seedsFromHex(hex), mode, style);
+      const isSelected =
+        seedPref.source === "preset" &&
+        seedPref.hex?.toLowerCase() === hex.toLowerCase();
+      basicSwatches.appendChild(
+        makeSwatchButton(p, `Preset color ${hex}`, isSelected, () => {
+          autoSaveSettings({ materialYouSeed: { source: "preset", hex } });
+        }),
+      );
+    });
+
+    const isCustom = seedPref.source === "custom" && Boolean(seedPref.hex);
+    customColorLabel.dataset.active = String(isCustom);
+    if (isCustom) {
+      customColorInput.value = seedPref.hex;
+      const customPalette = generateMaterialYouPalette(
+        seedsFromHex(seedPref.hex),
+        mode,
+        style,
+      );
+      customColorLabel.style.setProperty(
+        "--swatch-custom",
+        customPalette["--md-sys-color-primary"],
+      );
+    }
+
+    if (activePaletteTab === null) {
+      setPaletteTab(
+        seedPref.source === "preset" || seedPref.source === "custom"
+          ? "basic"
+          : "wallpaper",
+      );
+    } else {
+      requestAnimationFrame(updatePaletteArrows);
+    }
+  };
+
+  for (const btn of paletteTabs) {
+    btn.addEventListener("click", () => setPaletteTab(btn.dataset.paletteTab));
+  }
+  customColorInput.addEventListener("input", (event) => {
+    const hex = event.target.value;
+    if (customColorTimer) clearTimeout(customColorTimer);
+    customColorTimer = setTimeout(() => {
+      autoSaveSettings({ materialYouSeed: { source: "custom", hex } });
+    }, 100);
+  });
+
   const syncThemeControls = (settings) => {
     const enabled = settings.theme === "material-you";
     modeToggle.checked = enabled;
@@ -564,6 +765,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       option.setAttribute("aria-disabled", String(enabled));
       option.tabIndex = enabled ? -1 : 0;
     }
+    if (enabled) syncPaletteSwatches(settings);
   };
 
   modeToggle.addEventListener("change", () => {

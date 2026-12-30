@@ -1159,10 +1159,236 @@ body.material-you #data button.secondary:focus-visible {
 #materialYouStyles {
   min-width: 0;
 }
+.material-style-grid {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(240px, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+@media (max-width: 720px) {
+  .material-style-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .material-style-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 190px));
   gap: 8px;
+}
+.material-palette-panel {
+  display: grid;
+  min-width: 0;
+  align-self: stretch;
+  align-content: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: min(var(--radius), 20px);
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.material-palette-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--dim);
+}
+.material-palette-hint {
+  font-size: 0.78rem;
+  color: var(--dim);
+}
+.material-palette-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.material-palette-scroller {
+  position: relative;
+  min-width: 0;
+}
+.settings-page-shell
+  .material-palette-scroller
+  button.picker-arrow:not([hidden]) {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+}
+.settings-page-shell .material-palette-scroller .picker-arrow-left {
+  left: -6px;
+}
+.settings-page-shell .material-palette-scroller .picker-arrow-right {
+  right: -6px;
+}
+body.material-you .material-palette-panel {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-extra-large, 28px);
+  background: var(--md-sys-color-surface-container-low, var(--card));
+}
+.material-palette-tabs {
+  display: inline-flex;
+  gap: 2px;
+  width: fit-content;
+  padding: 2px;
+  border-radius: 9999px;
+  background: var(--card-hover);
+}
+body.material-you .material-palette-tabs {
+  background: var(--md-sys-color-surface-container-high, var(--card-hover));
+}
+#materialYouStyles .material-palette-tab {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none;
+  background: transparent;
+  color: var(--dim);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    color 180ms cubic-bezier(0.2, 0, 0, 1),
+    border-radius 280ms
+      var(--md-sys-motion-spatial-default, cubic-bezier(0.2, 0, 0, 1));
+}
+#materialYouStyles .material-palette-tab:hover {
+  background: var(--interactive-bg-alpha);
+  border-color: transparent;
+  color: var(--text);
+}
+#materialYouStyles .material-palette-tab:active {
+  transform: none;
+}
+#materialYouStyles .material-palette-tab:first-child {
+  border-radius: 9999px 6px 6px 9999px;
+}
+#materialYouStyles .material-palette-tab:last-child {
+  border-radius: 6px 9999px 9999px 6px;
+}
+#materialYouStyles .material-palette-tab[aria-selected="true"] {
+  border-radius: 9999px;
+  background: var(--accent);
+  color: var(--bg);
+}
+body.material-you
+  #materialYouStyles
+  .material-palette-tab[aria-selected="true"] {
+  background: var(--md-sys-color-secondary-container, var(--accent));
+  color: var(--md-sys-color-on-secondary-container, var(--bg));
+}
+#materialYouStyles .material-palette-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.material-palette-swatches {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 3px;
+  margin: -3px;
+  scrollbar-width: none;
+}
+.material-palette-swatches::-webkit-scrollbar {
+  display: none;
+}
+.material-palette-swatches > * {
+  flex: 0 0 auto;
+}
+.material-palette-swatches[hidden] {
+  display: none;
+}
+#materialYouStyles .material-swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  box-shadow: none;
+  background-color: transparent;
+  background-image: conic-gradient(
+    var(--swatch-primary) 0deg 180deg,
+    var(--swatch-secondary) 180deg 270deg,
+    var(--swatch-tertiary) 270deg 360deg
+  );
+  cursor: pointer;
+  transition:
+    transform 240ms
+      var(--md-sys-motion-spatial-fast, cubic-bezier(0.2, 0, 0, 1)),
+    border-radius 240ms
+      var(--md-sys-motion-spatial-fast, cubic-bezier(0.2, 0, 0, 1)),
+    border-color 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+#materialYouStyles .material-swatch:hover {
+  transform: scale(1.06);
+  background-color: transparent;
+  border-color: var(--md-sys-color-outline, var(--dim));
+}
+#materialYouStyles .material-swatch:active {
+  transform: scale(0.94);
+}
+#materialYouStyles .material-swatch[aria-checked="true"] {
+  border-color: var(--md-sys-color-on-surface, var(--text));
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-surface, var(--bg));
+}
+.material-swatch .icon-check {
+  width: 18px;
+  height: 18px;
+  background: var(--md-sys-color-on-primary, var(--bg));
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 140ms ease,
+    transform 200ms
+      var(--md-sys-motion-spatial-fast, cubic-bezier(0.2, 0, 0, 1));
+}
+.material-swatch[aria-checked="true"] .icon-check {
+  opacity: 1;
+  transform: scale(1);
+}
+.material-swatch:focus-visible,
+.material-swatch-custom:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.material-swatch-custom {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px dashed var(--md-sys-color-outline, var(--dim));
+  background: var(--card-hover);
+  color: var(--md-sys-color-on-surface, var(--text));
+  font-size: 1.15rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.material-swatch-custom[data-active="true"] {
+  border-style: solid;
+  border-color: var(--md-sys-color-on-surface, var(--text));
+  background: var(--swatch-custom, var(--card-hover));
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-surface, var(--bg));
+}
+.material-swatch-custom[data-active="true"] .material-swatch-custom-icon {
+  color: var(--md-sys-color-on-primary, var(--bg));
+}
+@media (prefers-reduced-motion: reduce) {
+  .material-palette-tab,
+  .material-swatch,
+  .material-swatch .icon-check {
+    transition: none;
+  }
 }
 .material-style-card {
   position: relative;
@@ -1207,6 +1433,14 @@ body.material-you #data button.secondary:focus-visible {
   width: 1px;
   height: 1px;
   opacity: 0;
+}
+#materialYouStyles .material-swatch-custom input[type="color"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
 }
 .material-mode-group {
   display: grid;

@@ -340,6 +340,129 @@ export function extractSeedsFromImageData(rgbaData) {
 }
 
 /**
+ * Extracts up to `maxCount` distinct seed clusters from RGBA pixel data.
+ */
+export function extractSeedCandidatesFromImageData(rgbaData, maxCount = 4) {
+  const BIN_COUNT = 72;
+  const binWeights = new Float64Array(BIN_COUNT);
+  const binCos = new Float64Array(BIN_COUNT);
+  const binSin = new Float64Array(BIN_COUNT);
+  const binChroma = new Float64Array(BIN_COUNT);
+
+  let chromaticWeightTotal = 0;
+  let totalVisiblePixels = 0;
+
+  for (let i = 0; i < rgbaData.length; i += 4) {
+    if (rgbaData[i + 3] < 128) continue;
+    totalVisiblePixels++;
+    const { L, C, H } = rgbToOklch(
+      rgbaData[i],
+      rgbaData[i + 1],
+      rgbaData[i + 2],
+    );
+    if (C < 0.032 || L < 0.1 || L > 0.95) continue;
+
+    const weight = 0.35 + C * 3.0;
+    const bin = Math.floor(H / 5) % BIN_COUNT;
+    const rad = (H * Math.PI) / 180;
+    binWeights[bin] += weight;
+    binCos[bin] += Math.cos(rad) * weight;
+    binSin[bin] += Math.sin(rad) * weight;
+    binChroma[bin] += C * weight;
+    chromaticWeightTotal += weight;
+  }
+
+  if (
+    totalVisiblePixels === 0 ||
+    chromaticWeightTotal < totalVisiblePixels * 0.03
+  ) {
+    return [
+      {
+        primaryHue: DEFAULT_HUE,
+        secondaryHue: DEFAULT_HUE,
+        tertiaryHue: normalizeHue(DEFAULT_HUE + 35),
+        chroma: 0.025,
+        isNeutral: true,
+      },
+    ];
+  }
+
+  const smoothed = [];
+  for (let b = 0; b < BIN_COUNT; b++) {
+    let w = 0;
+    let cos = 0;
+    let sin = 0;
+    let cSum = 0;
+    for (let offset = -3; offset <= 3; offset++) {
+      const idx = (b + offset + BIN_COUNT) % BIN_COUNT;
+      const kernel = offset === 0 ? 1 : 1 - Math.abs(offset) * 0.2;
+      w += binWeights[idx] * kernel;
+      cos += binCos[idx] * kernel;
+      sin += binSin[idx] * kernel;
+      cSum += binChroma[idx] * kernel;
+    }
+    if (w > 0) {
+      smoothed.push({
+        score: w,
+        hue: normalizeHue((Math.atan2(sin, cos) * 180) / Math.PI),
+        chroma: cSum / w,
+      });
+    }
+  }
+
+  smoothed.sort((a, b) => b.score - a.score);
+  const picks = [];
+  for (const entry of smoothed) {
+    if (picks.length >= maxCount) break;
+    if (picks.every((p) => hueDistance(p.hue, entry.hue) >= 42)) {
+      picks.push(entry);
+    }
+  }
+
+  if (!picks.length) return [extractSeedsFromImageData(rgbaData)];
+
+  return picks.map((p, idx) => {
+    const sec = picks.find((c) => hueDistance(c.hue, p.hue) >= 40);
+    const ter = picks.find(
+      (c) =>
+        hueDistance(c.hue, p.hue) >= 75 &&
+        (!sec || hueDistance(c.hue, sec.hue) >= 40),
+    );
+    return {
+      primaryHue: Math.round(p.hue),
+      secondaryHue: Math.round(
+        sec ? sec.hue : normalizeHue(p.hue + 32 + idx * 8),
+      ),
+      tertiaryHue: Math.round(ter ? ter.hue : normalizeHue(p.hue + 68)),
+      chroma: clamp(p.chroma, 0.08, 0.18),
+      isNeutral: false,
+    };
+  });
+}
+
+/**
+ * Converts a #rrggbb hex string into Material You seed hues.
+ */
+export function seedsFromHex(hex) {
+  if (typeof hex !== "string" || !/^#[0-9a-f]{6}$/i.test(hex.trim())) {
+    return null;
+  }
+  const clean = hex.trim().slice(1);
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const { C, H } = rgbToOklch(r, g, b);
+  const isNeutral = C < 0.025;
+  return {
+    primaryHue: Math.round(H),
+    secondaryHue: Math.round(normalizeHue(H + (isNeutral ? 0 : 32))),
+    tertiaryHue: Math.round(normalizeHue(H + (isNeutral ? 35 : 68))),
+    chroma: isNeutral ? 0.025 : clamp(C, 0.08, 0.18),
+    isNeutral,
+  };
+}
+
+/**
  * Generates a full Material 3 Expressive palette from seed hues.
  * Supports "dark", "light", and "amoled" surface modes.
  */
@@ -636,6 +759,8 @@ export class MaterialYouEngine {
     this._lastExtractionKey = null;
     this._activeMode = "dark";
     this._activeStyle = "expressive";
+    this._activeSeedOverride = null;
+    this._lastSeedCandidates = [];
     this._colorSchemeMql =
       typeof window !== "undefined" && typeof window.matchMedia === "function"
         ? window.matchMedia("(prefers-color-scheme: light)")
@@ -695,7 +820,9 @@ export class MaterialYouEngine {
         SAMPLE_SIZE,
         SAMPLE_SIZE,
       ).data;
-      return extractSeedsFromImageData(imageData);
+      const candidates = extractSeedCandidatesFromImageData(imageData, 4);
+      this._lastSeedCandidates = candidates;
+      return candidates[0] || extractSeedsFromImageData(imageData);
     } catch (error) {
       console.warn("Unable to extract color from background media:", error);
       return null;
@@ -709,8 +836,9 @@ export class MaterialYouEngine {
   ) {
     if (generation !== this._extractionGeneration) return;
 
+    const effectiveSeeds = this._activeSeedOverride || seeds;
     const palette = generateMaterialYouPalette(
-      seeds,
+      effectiveSeeds,
       this._activeMode,
       this._activeStyle,
     );
@@ -724,7 +852,10 @@ export class MaterialYouEngine {
       this._lastExtractionKey = extractionKey;
     }
 
-    store.updateSettings({ materialYouPalette: palette });
+    store.updateSettings({
+      materialYouPalette: palette,
+      materialYouCandidates: this._lastSeedCandidates,
+    });
   }
 
   _clearThemeProperties() {
@@ -948,7 +1079,29 @@ export class MaterialYouEngine {
       settings?.materialYouStyle === "natural" ? "natural" : "expressive";
     this._activeStyle = style;
 
-    const extractionKey = `${this._getExtractionKey(settings)}:${mode}:${style}`;
+    const seedPref = settings?.materialYouSeed;
+    let seedKey = "wallpaper:0";
+    this._activeSeedOverride = null;
+    if (
+      (seedPref?.source === "preset" || seedPref?.source === "custom") &&
+      seedPref?.hex
+    ) {
+      const override = seedsFromHex(seedPref.hex);
+      if (override) {
+        this._activeSeedOverride = override;
+        seedKey = `${seedPref.source}:${seedPref.hex.toLowerCase()}`;
+      }
+    } else if (
+      seedPref?.source === "wallpaper" &&
+      Number.isInteger(seedPref?.index) &&
+      seedPref.index >= 0 &&
+      this._lastSeedCandidates[seedPref.index]
+    ) {
+      this._activeSeedOverride = this._lastSeedCandidates[seedPref.index];
+      seedKey = `wallpaper:${seedPref.index}`;
+    }
+
+    const extractionKey = `${this._getExtractionKey(settings)}:${mode}:${style}:${seedKey}`;
     const hasAppliedPalette = Boolean(
       document.body.style.getPropertyValue("--md-sys-color-primary"),
     );

@@ -144,7 +144,8 @@ async function saveLink(payload) {
   if (isRestrictedUrl(payload?.url)) {
     return {
       ok: false,
-      error: "Browser pages can't be saved directly. Enter a web URL to save instead.",
+      error:
+        "Browser pages can't be saved directly. Enter a web URL to save instead.",
     };
   }
 

@@ -4,12 +4,21 @@ import { randomUUID } from "node:crypto";
 import test from "node:test";
 import vm from "node:vm";
 
-const source = fs.readFileSync(new URL("../js/background.js", import.meta.url), "utf8");
+const source = fs.readFileSync(
+  new URL("../js/background.js", import.meta.url),
+  "utf8",
+);
 const chromeId = "mdbaflkjkgdbhpcgfdndlpihgmikmdlm";
 const firefoxId = "0fluffstart-clipper@extension.local";
 const links = [
   { id: "folder", name: "Reading", isFolder: true, parentId: null },
-  { id: "existing", name: "Article", url: "https://www.Example.com/article/", parentId: "folder", privateField: "not needed" },
+  {
+    id: "existing",
+    name: "Article",
+    url: "https://www.Example.com/article/",
+    parentId: "folder",
+    privateField: "not needed",
+  },
   { id: "home", name: "Home", url: "https://other.example/", parentId: null },
 ];
 
@@ -26,18 +35,26 @@ function openBridge({ firefox = false, useLocks = true } = {}) {
     return result;
   };
   const ext = {
-    runtime: { onMessageExternal: { addListener(listener) { handler = listener; } } },
-    storage: { local: {
-      async get(keys) {
-        reads++;
-        assert.equal(keys.join(","), "0fluff_links");
-        return { "0fluff_links": stored };
+    runtime: {
+      onMessageExternal: {
+        addListener(listener) {
+          handler = listener;
+        },
       },
-      async set(values) {
-        writes++;
-        stored = values["0fluff_links"];
+    },
+    storage: {
+      local: {
+        async get(keys) {
+          reads++;
+          assert.equal(keys.join(","), "0fluff_links");
+          return { "0fluff_links": stored };
+        },
+        async set(values) {
+          writes++;
+          stored = values["0fluff_links"];
+        },
       },
-    } },
+    },
   };
   vm.runInNewContext(source, {
     [firefox ? "browser" : "chrome"]: ext,
@@ -47,18 +64,34 @@ function openBridge({ firefox = false, useLocks = true } = {}) {
   });
   const send = (message, id = firefox ? firefoxId : chromeId) =>
     new Promise((resolve) => {
-      handler(message, id ? { id } : {}, (response) => resolve(JSON.parse(JSON.stringify(response))));
+      handler(message, id ? { id } : {}, (response) =>
+        resolve(JSON.parse(JSON.stringify(response))),
+      );
     });
-  return { send, readStored: () => JSON.parse(stored), counts: () => ({ reads, writes }) };
+  return {
+    send,
+    readStored: () => JSON.parse(stored),
+    counts: () => ({ reads, writes }),
+  };
 }
 
 for (const firefox of [false, true]) {
   const browser = firefox ? "Firefox" : "Chrome";
   test(`${browser}: only the official Clipper can get state or save links`, async () => {
     const { send, counts } = openBridge({ firefox });
-    for (const sender of ["untrusted", null, "lgfflmhehhgomnkonfaljnfilangoebb"]) {
-      for (const message of [{ type: "GET_STATE" }, { type: "SAVE_LINK", payload: { url: "https://new.example/" } }]) {
-        assert.deepEqual(await send(message, sender), { ok: false, error: "Unauthorized sender." });
+    for (const sender of [
+      "untrusted",
+      null,
+      "lgfflmhehhgomnkonfaljnfilangoebb",
+    ]) {
+      for (const message of [
+        { type: "GET_STATE" },
+        { type: "SAVE_LINK", payload: { url: "https://new.example/" } },
+      ]) {
+        assert.deepEqual(await send(message, sender), {
+          ok: false,
+          error: "Unauthorized sender.",
+        });
       }
     }
     assert.deepEqual(counts(), { reads: 0, writes: 0 });
@@ -67,7 +100,11 @@ for (const firefox of [false, true]) {
       ok: true,
       folders: [{ id: "folder", name: "Reading", parentId: null }],
       existingLinks: [
-        { name: "Article", url: "https://www.Example.com/article/", parentId: "folder" },
+        {
+          name: "Article",
+          url: "https://www.Example.com/article/",
+          parentId: "folder",
+        },
         { name: "Home", url: "https://other.example/", parentId: null },
       ],
     });
@@ -75,19 +112,37 @@ for (const firefox of [false, true]) {
 
   test(`${browser}: prevents duplicate and restricted URLs before any writes`, async () => {
     const { send, counts, readStored } = openBridge({ firefox });
-    const duplicate = await send({ type: "SAVE_LINK", payload: { url: "HTTPS://EXAMPLE.COM/article///" } });
+    const duplicate = await send({
+      type: "SAVE_LINK",
+      payload: { url: "HTTPS://EXAMPLE.COM/article///" },
+    });
     assert.equal(duplicate.ok, false);
     assert.match(duplicate.error, /Already exists as "Article"/);
     for (const url of [
-      "chrome://settings", "edge://settings", "brave://settings", "opera://settings",
-      "vivaldi://settings", "about:config", "chrome-extension://id/popup.html",
-      "moz-extension://id/popup.html", "view-source:https://example.com",
-      "devtools://devtools/", "https://chrome.google.com/webstore/detail",
-      "https://chromewebstore.google.com/", "https://addons.mozilla.org/",
+      "chrome://settings",
+      "edge://settings",
+      "brave://settings",
+      "opera://settings",
+      "vivaldi://settings",
+      "about:config",
+      "chrome-extension://id/popup.html",
+      "moz-extension://id/popup.html",
+      "view-source:https://example.com",
+      "devtools://devtools/",
+      "https://chrome.google.com/webstore/detail",
+      "https://chromewebstore.google.com/",
+      "https://addons.mozilla.org/",
     ]) {
-      const response = await send({ type: "SAVE_LINK", payload: { url, newFolderName: "No orphan" } });
+      const response = await send({
+        type: "SAVE_LINK",
+        payload: { url, newFolderName: "No orphan" },
+      });
       assert.equal(response.ok, false, url);
-      assert.match(response.error, /Browser pages can't be saved directly/, url);
+      assert.match(
+        response.error,
+        /Browser pages can't be saved directly/,
+        url,
+      );
     }
     assert.equal(counts().writes, 0);
     assert.deepEqual(readStored(), links);
@@ -95,10 +150,20 @@ for (const firefox of [false, true]) {
 
   test(`${browser}: saves to existing and new folders and returns fresh state`, async () => {
     const { send, readStored } = openBridge({ firefox });
-    const existing = await send({ type: "SAVE_LINK", payload: { name: "Example", url: "https://example.net/", parentId: "folder" } });
+    const existing = await send({
+      type: "SAVE_LINK",
+      payload: {
+        name: "Example",
+        url: "https://example.net/",
+        parentId: "folder",
+      },
+    });
     assert.equal(existing.ok, true);
     assert.equal(existing.link.parentId, "folder");
-    const created = await send({ type: "SAVE_LINK", payload: { url: "https://new.example/", newFolderName: "New folder" } });
+    const created = await send({
+      type: "SAVE_LINK",
+      payload: { url: "https://new.example/", newFolderName: "New folder" },
+    });
     assert.equal(created.ok, true);
     assert.equal(created.createdFolder.name, "New folder");
     assert.equal(created.link.parentId, created.createdFolder.id);
@@ -126,6 +191,8 @@ for (const useLocks of [true, false]) {
 }
 
 test("Chrome manifest excludes other extensions and websites", () => {
-  const manifest = JSON.parse(fs.readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
+  const manifest = JSON.parse(
+    fs.readFileSync(new URL("../manifest.json", import.meta.url), "utf8"),
+  );
   assert.deepEqual(manifest.externally_connectable, { ids: [chromeId] });
 });
