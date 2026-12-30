@@ -23,7 +23,7 @@
 
 - **Desktop:** A fully integrated browser extension (Manifest V3) or standalone start page.
 - **Mobile & Web:** A high-performance **Progressive Web App (PWA)** with offline support and native installation on mobile devices.
-- **[0FluffStart Clipper](https://github.com/jbuilds-g/0fluffstart-clipper):** An optional companion extension for Chrome and Firefox that saves the current page to the dashboard or a folder using local, authorized extension messaging. Requires the browser extension, not the standalone PWA.
+- **[0FluffStart Clipper](https://github.com/jbuilds-g/0fluffstart-clipper):** An optional companion browser extension for Firefox and Chromium-based browsers, including Chrome, Edge, and Brave. Capture the active tab's title and URL, edit them, and save the link to the dashboard or an existing or new folder. Saved links sync with open 0FluffStart tabs, and Clipper can be opened with `Alt+Shift+S`. Requires 0FluffStart v6.8.0 or later installed as a browser extension in the same browser; it does not work with the standalone website/PWA. Clipper uses local extension messaging and does not send page data to external servers.
 
 ---
 
