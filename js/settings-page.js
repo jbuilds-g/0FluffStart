@@ -109,7 +109,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       visibility:visible !important;
     }
     html.settings-page .settings-modal-scroll-anchor.hidden {
-      display:none !important;`
+      display:none !important;
     }
     @media (max-width:900px) {
       html.settings-page .settings-modal-scroll-anchor {
@@ -693,8 +693,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   const syncPaletteSwatches = async (settings) => {
-    const { generateMaterialYouPalette, seedsFromHex } =
-      await import("./material-you-engine.js");
+    const { generateMaterialYouPalette, seedsFromHex } = await import(
+      "./material-you-engine.js"
+    );
     const seedPref = settings.materialYouSeed || {
       source: "wallpaper",
       index: 0,
